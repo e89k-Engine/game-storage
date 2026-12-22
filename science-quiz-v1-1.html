@@ -1,0 +1,1420 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light only">
+  <title>신나는 과학 퀴즈 본판 v1.1</title>
+  <style>
+    :root {
+      color-scheme: light only;
+      --bg: #FCF6EE;
+      --card: #FFF8F0;
+      --card-white: #FFFFFF;
+      --ink: #3E332C;
+      --ink-soft: #6E6056;
+      --accent: #58B380;
+      --accent-soft: #E9F7EF;
+      --warn: #E89652;
+      --warn-soft: #FFF2E4;
+      --border: #EFE2D2;
+      --track: #EFE2D2;
+      --shadow: 0 4px 14px rgba(107, 82, 58, 0.08);
+      --radius: 20px;
+      --vol-pct: 50%;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      font-size: 18px;
+      line-height: 1.32;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      height: 100vh;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+      gap: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      flex-direction: column;
+      gap: 8px;
+      overflow: hidden;
+    }
+    .view.active {
+      display: flex;
+    }
+
+    /* Top bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex: 0 0 auto;
+      min-height: 40px;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-pill {
+      border: 2px solid var(--border);
+      background: var(--card-white);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 38px;
+      box-shadow: 0 2px 6px rgba(107, 82, 58, 0.06);
+      touch-action: manipulation;
+      white-space: nowrap;
+    }
+    .btn-pill:active {
+      transform: scale(0.97);
+    }
+
+    .diff-pill {
+      background: #FFF6DC;
+      border: 2px solid #F3DA97;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #8A6126;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+    .diff-pill.d1 { background: #ECF9F1; border-color: #B4E2C6; color: #276E47; }
+    .diff-pill.d2 { background: #FFF6DC; border-color: #F3DA97; color: #8A6126; }
+    .diff-pill.d3 { background: #FDECEB; border-color: #F3C0BB; color: #963F39; }
+
+    .progress-pill {
+      background: var(--card-white);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    /* Theme Select View (v1: 5 buttons, icons 2x larger, less empty space) */
+    .hero {
+      text-align: center;
+      padding: 4px 4px 0;
+      flex: 0 0 auto;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: #FFF0D4;
+      color: #8A6126;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 3px 12px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .hero h1 {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .hero p {
+      margin: 3px 0 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--ink-soft);
+    }
+
+    .theme-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .theme-card {
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      padding: 8px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      min-height: 0;
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+      touch-action: manipulation;
+    }
+    .theme-card:active {
+      transform: scale(0.97);
+    }
+    .theme-card img {
+      width: auto;
+      height: auto;
+      max-width: 92%;
+      max-height: calc(100% - 34px);
+      min-width: 112px;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      flex: 1 1 auto;
+      pointer-events: none;
+    }
+    .theme-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--ink);
+      text-align: center;
+      line-height: 1.15;
+      flex: 0 0 auto;
+    }
+
+    /* Mixed-All button below the 2x2 grid */
+    .theme-all-btn {
+      flex: 0 0 auto;
+      min-height: 80px;
+      border: 2.5px solid #F0D28B;
+      border-radius: var(--radius);
+      background: #FFF6DF;
+      box-shadow: var(--shadow);
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+      touch-action: manipulation;
+    }
+    .theme-all-btn:active {
+      transform: scale(0.98);
+    }
+    .theme-all-btn img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      flex: 0 0 auto;
+      pointer-events: none;
+    }
+    .theme-all-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      gap: 2px;
+    }
+    .theme-all-title {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+    }
+    .theme-all-sub {
+      font-size: 15px;
+      font-weight: 700;
+      color: #8A6126;
+      line-height: 1.15;
+    }
+
+    /* Quiz View */
+    .question-box {
+      background: var(--card-white);
+      border: 2.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 10px 12px;
+      text-align: center;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .prompt-img-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 auto;
+    }
+    .prompt-img-wrap[hidden] {
+      display: none;
+    }
+    .prompt-img {
+      width: 98px;
+      height: 98px;
+      object-fit: contain;
+      border-radius: 16px;
+      background: var(--card);
+      border: 2px solid var(--border);
+    }
+    .question-text {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      line-height: 1.25;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .feedback-bar {
+      flex: 0 0 auto;
+      min-height: 50px;
+      border-radius: 16px;
+      padding: 7px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.28;
+      word-break: keep-all;
+      background: rgba(255, 248, 240, 0.9);
+      border: 2px dashed var(--border);
+      color: var(--ink-soft);
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .feedback-bar.correct {
+      background: var(--accent-soft);
+      border: 2px solid #75C898;
+      color: #21663F;
+    }
+    .feedback-bar.retry {
+      background: var(--warn-soft);
+      border: 2px solid #F0B47A;
+      color: #9A4E10;
+    }
+    .feedback-bar.reveal {
+      background: #EEF3FC;
+      border: 2px solid #96B5E8;
+      color: #274D8A;
+    }
+
+    .choices-grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .choice-card {
+      background: var(--card);
+      border: 3px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 6px 6px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      min-height: 0;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.2s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+    .choice-card:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .choice-card img {
+      width: auto;
+      height: auto;
+      max-width: 108px;
+      max-height: calc(100% - 34px);
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      flex: 1 1 auto;
+      min-height: 0;
+      pointer-events: none;
+    }
+    .choice-label {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.15;
+      flex: 0 0 auto;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .choice-card.is-wrong {
+      opacity: 0.45;
+      border-color: #E5B9A8;
+      background: #F7EFEA;
+      cursor: default;
+    }
+    .choice-card.is-correct {
+      border-color: #58B380;
+      background: #E9F7EF;
+      opacity: 1;
+      animation: popCorrect 0.35s ease;
+    }
+    .choice-card.is-dimmed {
+      opacity: 0.52;
+      cursor: default;
+    }
+    .choice-card.shake {
+      animation: softShake 0.36s ease;
+    }
+
+    .quiz-actions {
+      flex: 0 0 auto;
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .quiz-actions[hidden] {
+      display: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 16px;
+      background: #58B380;
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(88, 179, 128, 0.28);
+      touch-action: manipulation;
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .btn-primary[hidden] {
+      display: none;
+    }
+
+    .btn-review {
+      width: 100%;
+      min-height: 48px;
+      border: 2.5px solid #F0B47A;
+      border-radius: 16px;
+      background: #FFF2E4;
+      color: #9A4E10;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-review:active {
+      transform: scale(0.98);
+    }
+    .btn-review[hidden] {
+      display: none;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      min-height: 48px;
+      border: 2.5px solid var(--border);
+      border-radius: 16px;
+      background: var(--card-white);
+      color: var(--ink);
+      font-size: 19px;
+      font-weight: 800;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .btn-secondary:active {
+      transform: scale(0.98);
+    }
+
+    /* Result View */
+    .result-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--card-white);
+      border: 2.5px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 16px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .result-theme {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      background: var(--card);
+      padding: 5px 16px;
+      border-radius: 999px;
+    }
+    .stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .star-icon {
+      width: 56px;
+      height: 56px;
+      transition: transform 0.3s ease;
+    }
+    .star-icon.lit {
+      animation: starPop 0.45s cubic-bezier(0.22, 1.35, 0.42, 1) both;
+    }
+    .result-score {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--ink);
+      margin: 0;
+    }
+    .result-praise {
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin: 0;
+      word-break: keep-all;
+      line-height: 1.35;
+    }
+    .review-status {
+      font-size: 18px;
+      font-weight: 800;
+      color: #21663F;
+      background: var(--accent-soft);
+      border: 2px solid #B4E2C6;
+      border-radius: 12px;
+      padding: 6px 12px;
+      margin: 0;
+    }
+    .review-status[hidden] {
+      display: none;
+    }
+    .result-buttons {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    /* Audio Control Bar (pastel custom volume slider) */
+    .audio-bar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card-white);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 5px 10px;
+      min-height: 44px;
+      box-shadow: 0 2px 8px rgba(107, 82, 58, 0.05);
+    }
+    .mute-btn {
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 16px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      min-height: 34px;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .volume-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-soft);
+    }
+    .volume-wrap label {
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+    .volume-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(to right, #58B380 0%, #58B380 var(--vol-pct), #EFE2D2 var(--vol-pct), #EFE2D2 100%);
+      accent-color: #58B380;
+      outline: none;
+      cursor: pointer;
+      margin: 0;
+    }
+    .volume-slider::-webkit-slider-runnable-track {
+      height: 12px;
+      border-radius: 999px;
+      background: transparent;
+    }
+    .volume-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3.5px solid #58B380;
+      box-shadow: 0 2px 5px rgba(88, 179, 128, 0.35);
+      margin-top: -6px;
+      cursor: pointer;
+    }
+    .volume-slider::-moz-range-track {
+      height: 12px;
+      border-radius: 999px;
+      background: #EFE2D2;
+      border: none;
+    }
+    .volume-slider::-moz-range-progress {
+      height: 12px;
+      border-radius: 999px;
+      background: #58B380;
+    }
+    .volume-slider::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3.5px solid #58B380;
+      box-shadow: 0 2px 5px rgba(88, 179, 128, 0.35);
+      cursor: pointer;
+    }
+
+    /* Sparkles */
+    .sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 30;
+    }
+    .sparkle-dot {
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      animation: sparkleFly 0.8s ease-out forwards;
+    }
+
+    @keyframes softShake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      48% { transform: translateX(6px); }
+      72% { transform: translateX(-4px); }
+    }
+    @keyframes popCorrect {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    @keyframes starPop {
+      0% { transform: scale(0.3); opacity: 0.2; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes sparkleFly {
+      0% { transform: translate(0, 0) scale(0.6) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.15) rotate(160deg); opacity: 0; }
+    }
+
+    /* Compact layout for shorter screens (e.g. 360x640) */
+    @media (max-height: 700px) {
+      .app {
+        padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+        gap: 5px;
+      }
+      .view {
+        gap: 5px;
+      }
+      .hero {
+        padding: 0 2px;
+      }
+      .hero-badge {
+        font-size: 13px;
+        padding: 2px 10px;
+        margin-bottom: 2px;
+      }
+      .hero h1 {
+        font-size: 22px;
+      }
+      .hero p {
+        font-size: 15px;
+        margin-top: 1px;
+      }
+      .theme-grid {
+        gap: 7px;
+      }
+      .theme-card {
+        padding: 5px 5px 4px;
+        gap: 2px;
+      }
+      .theme-card img {
+        min-width: 96px;
+        max-height: calc(100% - 26px);
+      }
+      .theme-title {
+        font-size: 17px;
+      }
+      .theme-all-btn {
+        min-height: 58px;
+        padding: 4px 12px;
+      }
+      .theme-all-btn img {
+        width: 48px;
+        height: 48px;
+      }
+      .theme-all-title {
+        font-size: 18px;
+      }
+      .theme-all-sub {
+        font-size: 14px;
+      }
+      .top-bar {
+        min-height: 36px;
+      }
+      .btn-pill, .diff-pill, .progress-pill {
+        min-height: 34px;
+        padding: 3px 10px;
+        font-size: 14px;
+      }
+      .question-box {
+        padding: 6px 10px;
+        gap: 4px;
+      }
+      .prompt-img {
+        width: 68px;
+        height: 68px;
+      }
+      .question-text {
+        font-size: 18px;
+        line-height: 1.22;
+      }
+      .feedback-bar {
+        min-height: 40px;
+        padding: 5px 8px;
+        font-size: 18px;
+        line-height: 1.22;
+      }
+      .view.has-feedback .prompt-img {
+        width: 52px;
+        height: 52px;
+      }
+      .choices-grid {
+        gap: 6px;
+      }
+      .choice-card {
+        padding: 4px 4px;
+        gap: 2px;
+      }
+      .choice-card img {
+        max-width: 74px;
+        max-height: calc(100% - 24px);
+      }
+      .choice-label {
+        font-size: 18px;
+        line-height: 1.1;
+      }
+      .quiz-actions {
+        min-height: 40px;
+      }
+      .btn-primary, .btn-secondary, .btn-review {
+        min-height: 42px;
+        font-size: 18px;
+      }
+      .star-icon {
+        width: 44px;
+        height: 44px;
+      }
+      .result-card {
+        padding: 12px 12px;
+        gap: 8px;
+      }
+      .result-score {
+        font-size: 23px;
+      }
+      .result-praise {
+        font-size: 18px;
+      }
+      .audio-bar {
+        min-height: 40px;
+        padding: 4px 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- 1. Theme Selection Screen (5 buttons: 4 themes + mixed all) -->
+    <section class="view active" id="view-themes" aria-label="테마 선택 화면">
+      <header class="hero">
+        <span class="hero-badge">초등 과학 퀴즈 본판 v1</span>
+        <h1>어떤 주제를 풀어 볼까요?</h1>
+        <p>주제마다 10문제가 새로 나와요!</p>
+      </header>
+      <div class="theme-grid" id="theme-grid"></div>
+      <button type="button" class="theme-all-btn" id="btn-theme-all"></button>
+    </section>
+
+    <!-- 2. Quiz Screen -->
+    <section class="view" id="view-quiz" aria-label="문제 화면">
+      <div class="top-bar">
+        <button type="button" class="btn-pill" id="btn-back-themes">← 테마</button>
+        <div class="top-right">
+          <div class="diff-pill" id="quiz-diff">★ 쉬움</div>
+          <div class="progress-pill" id="quiz-progress">1 / 10</div>
+        </div>
+      </div>
+      <div class="question-box">
+        <div class="prompt-img-wrap" id="prompt-img-wrap" hidden>
+          <img class="prompt-img" id="prompt-img" alt="문제 그림">
+        </div>
+        <h2 class="question-text" id="question-text"></h2>
+      </div>
+      <div class="feedback-bar" id="feedback-bar" aria-live="polite">알맞은 카드를 골라 보세요!</div>
+      <div class="choices-grid" id="choices-grid"></div>
+      <div class="quiz-actions" id="quiz-actions" hidden>
+        <button type="button" class="btn-primary" id="btn-next" hidden>다음 문제 →</button>
+      </div>
+    </section>
+
+    <!-- 3. Result Screen -->
+    <section class="view" id="view-result" aria-label="결과 화면">
+      <div class="result-card">
+        <div class="result-theme" id="result-theme"></div>
+        <div class="stars-row" id="stars-row" aria-label="획득한 별"></div>
+        <h2 class="result-score" id="result-score"></h2>
+        <p class="result-praise" id="result-praise"></p>
+        <p class="review-status" id="review-status" hidden>모두 한 번에 맞혔어요! 복습할 문제가 없어요!</p>
+        <div class="result-buttons">
+          <button type="button" class="btn-review" id="btn-review" hidden>다시 볼 문제 풀기</button>
+          <button type="button" class="btn-primary" id="btn-retry">다시 하기</button>
+          <button type="button" class="btn-secondary" id="btn-change-theme">테마 바꾸기</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Persistent Audio Bar (visible on all screens) -->
+    <footer class="audio-bar" aria-label="소리 설정">
+      <button type="button" class="mute-btn" id="btn-mute" aria-pressed="false">
+        <span id="mute-icon">♪</span>
+        <span id="mute-label">소리 켜짐</span>
+      </button>
+      <div class="volume-wrap">
+        <label for="volume-slider">음량</label>
+        <input type="range" id="volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.5" aria-label="음량 조절">
+      </div>
+    </footer>
+  </div>
+
+  <div class="sparkle-layer" id="sparkle-layer" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const ROUND_SIZE = 10;
+      const THEMES = [{"id": "animals", "title": "동물·곤충", "subtitle": "신기한 자연 친구들", "iconKey": "theme_animals", "bg": "#ECF9F1", "accent": "#58B380", "praise": {"3": "동물과 곤충 박사님이네요! 정말 멋져요!", "2": "자연 친구들을 아주 잘 알고 있어요! 멋져요!", "1": "끝까지 도전한 마음이 최고예요! 다시 해 볼까요?"}}, {"id": "space", "title": "우주·날씨", "subtitle": "반짝이는 하늘 이야기", "iconKey": "theme_space", "bg": "#EDF5FD", "accent": "#5B9BD5", "praise": {"3": "하늘과 날씨를 쏙쏙 맞혔어요! 최고예요!", "2": "신나는 하늘 여행이었어요! 정말 잘했어요!", "1": "다시 보면 금방 알 수 있어요! 도전해 봐요!"}}, {"id": "body", "title": "우리 몸·건강", "subtitle": "튼튼한 내 몸 알기", "iconKey": "theme_body", "bg": "#FFF1EB", "accent": "#E6836B", "praise": {"3": "우리 몸 지킴이예요! 아주 잘했어요!", "2": "건강 습관을 잘 알고 있네요! 멋져요!", "1": "함께 배우면 더 튼튼해져요! 다시 해 봐요!"}}, {"id": "physics", "title": "물·불·소리·자석", "subtitle": "생활 속 신기한 과학", "iconKey": "theme_physics", "bg": "#F2EFFD", "accent": "#8B7BD8", "praise": {"3": "꼬마 과학자 탄생이에요! 정말 훌륭해요!", "2": "신기한 과학을 멋지게 풀었어요! 잘했어요!", "1": "끝까지 해낸 게 정말 멋져요! 다시 해 볼까요?"}}];
+      const ALL_THEME = {"id": "all", "title": "전체 섞어 풀기", "subtitle": "4주제에서 10문제!", "iconKey": "theme_all", "bg": "#FFF6DF", "accent": "#E5A93B", "praise": {"3": "모든 주제를 골고루 잘 풀었어요! 대단해요!", "2": "과학 탐험 실력이 쑥쑥 자라고 있어요!", "1": "즐겁게 도전했어요! 한 번 더 풀어 볼까요?"}};
+      const ASSETS = {"ant": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxnIHN0cm9rZT0iIzZFNUE0RiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSI1NiIgeTE9IjYwIiB4Mj0iNDYiIHkyPSI0MiIvPjxsaW5lIHgxPSI1NiIgeTE9IjY2IiB4Mj0iNDQiIHkyPSI4MiIvPjxsaW5lIHgxPSI2NiIgeTE9IjYwIiB4Mj0iNjgiIHkyPSI0MCIvPjxsaW5lIHgxPSI2NiIgeTE9IjY2IiB4Mj0iNjgiIHkyPSI4NCIvPjwvZz48ZWxsaXBzZSBjeD0iODAiIGN5PSI2NCIgcng9IjE2IiByeT0iMTMiIGZpbGw9IiM4QzZENUEiLz48ZWxsaXBzZSBjeD0iNTgiIGN5PSI2NCIgcng9IjExIiByeT0iOSIgZmlsbD0iIzhDNkQ1QSIvPjxjaXJjbGUgY3g9IjM4IiBjeT0iNjIiIHI9IjEyIiBmaWxsPSIjOEM2RDVBIi8+PGNpcmNsZSBjeD0iMzQiIGN5PSI1OSIgcj0iMi42IiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iMzMuNSIgY3k9IjU5IiByPSIxLjQiIGZpbGw9IiMzRTMzMkMiLz48cGF0aCBkPSJNMzIgNTIgUTI0IDQwIDE5IDQzIiBmaWxsPSJub25lIiBzdHJva2U9IiM2RTVBNEYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzggNTEgUTM0IDM4IDI4IDM5IiBmaWxsPSJub25lIiBzdHJva2U9IiM2RTVBNEYiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", "bed": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjE4IiB5PSI0MiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjUwIiByeD0iNCIgZmlsbD0iI0M5QTA3QSIvPjxyZWN0IHg9IjkwIiB5PSI1OCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjM0IiByeD0iNCIgZmlsbD0iI0M5QTA3QSIvPjxyZWN0IHg9IjI2IiB5PSI2NCIgd2lkdGg9IjY4IiBoZWlnaHQ9IjIyIiByeD0iNiIgZmlsbD0iI0ZGRkZGRiIvPjxyZWN0IHg9IjMwIiB5PSI1NCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjE0IiByeD0iNiIgZmlsbD0iI0I1RDhGNSIvPjxyZWN0IHg9IjQ2IiB5PSI1OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjIyIiByeD0iOCIgZmlsbD0iI0Y5QjVDNCIvPjwvc3ZnPg==", "bee": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI1MiIgY3k9IjQwIiByeD0iMTQiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoLTI0IDUyIDQwKSIgZmlsbD0iI0UzRjJGQSIvPjxlbGxpcHNlIGN4PSI3MiIgY3k9IjQwIiByeD0iMTQiIHJ5PSIxOCIgdHJhbnNmb3JtPSJyb3RhdGUoMjQgNzIgNDApIiBmaWxsPSIjRTNGMkZBIi8+PGVsbGlwc2UgY3g9IjYyIiBjeT0iNjgiIHJ4PSIyNiIgcnk9IjIwIiBmaWxsPSIjRkZEODVDIi8+PHBhdGggZD0iTTUyIDQ5IFE1NCA2OCA1MiA4NyIgc3Ryb2tlPSIjNkQ1ODRCIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik02NiA0OCBRNjggNjggNjYgODgiIHN0cm9rZT0iIzZENTg0QiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNzkgNTQgUTgxIDY4IDc4IDgyIiBzdHJva2U9IiM2RDU4NEIiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSI2NSIgcj0iMTQiIGZpbGw9IiNGRkQ4NUMiLz48Y2lyY2xlIGN4PSIzMyIgY3k9IjYyIiByPSIzIiBmaWxsPSIjNTQ0MzM5Ii8+PGNpcmNsZSBjeD0iMzMiIGN5PSI3MCIgcj0iMy41IiBmaWxsPSIjRjlBOEE4IiBvcGFjaXR5PSIwLjc1Ii8+PHBhdGggZD0iTTM1IDUzIFEyNyA0MiAyMiA0NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNkQ1ODRCIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00MiA1MiBRMzggNDAgMzMgNDEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZENTg0QiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNODggNjggTDk3IDY4IiBzdHJva2U9IiM2RDU4NEIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "bone": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0Y1RUZFNiIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0zMCA2MCA2MCkiPjxjaXJjbGUgY3g9IjMyIiBjeT0iNTAiIHI9IjExIiBmaWxsPSIjRjJFN0Q4IiBzdHJva2U9IiM3QTY1NTQiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iNjgiIHI9IjExIiBmaWxsPSIjRjJFN0Q4IiBzdHJva2U9IiM3QTY1NTQiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9Ijg4IiBjeT0iNTAiIHI9IjExIiBmaWxsPSIjRjJFN0Q4IiBzdHJva2U9IiM3QTY1NTQiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9Ijg4IiBjeT0iNjgiIHI9IjExIiBmaWxsPSIjRjJFN0Q4IiBzdHJva2U9IiM3QTY1NTQiIHN0cm9rZS13aWR0aD0iMyIvPjxyZWN0IHg9IjMwIiB5PSI1MSIgd2lkdGg9IjYwIiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iI0YyRTdEOCIgc3Ryb2tlPSIjN0E2NTU0IiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIzMyIgeT0iNTMiIHdpZHRoPSI1NCIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNGN0VGRTQiLz48cGF0aCBkPSJNMzUgNjEgSDg1IiBzdHJva2U9IiNDREJCQTYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9nPjwvc3ZnPg==", "breath_chest": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0VFRjZGQyIvPjxjaXJjbGUgY3g9IjUyIiBjeT0iMzYiIHI9IjE1IiBmaWxsPSIjRjVDNkFBIiBzdHJva2U9IiNDOTk2N0EiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik00NiAzNCBBMS44IDEuOCAwIDEgMCA0NiAzNC4xIiBzdHJva2U9IiM1QTRBNDIiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNjIgNDAgUTY1IDQxIDY0IDQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiM4QzYyMzkiIHN0cm9rZS13aWR0aD0iMi4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzQgOTQgQzM0IDY2IDQwIDU0IDUyIDU0IEM2NCA1NCA3MCA2NiA3MCA5NCBaIiBmaWxsPSIjOUFDOEU4IiBzdHJva2U9IiM2RTlFQzAiIHN0cm9rZS13aWR0aD0iMiIvPjxwYXRoIGQ9Ik0zMCA3MiBRMjUgNzggMzAgODQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU4QjM4MCIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik03NCA3MiBRNzkgNzggNzQgODQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzU4QjM4MCIgc3Ryb2tlLXdpZHRoPSIyLjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik05OCAzNCBRODIgMzQgNzMgNDEgTTk2IDQyIFE4NCA0MiA3NCA0NCBNOTQgNTAgUTgzIDUwIDc0IDQ3IiBmaWxsPSJub25lIiBzdHJva2U9IiM2OEIwREMiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTc2IDM4IEw3MiA0MSBMNzYgNDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzREOTNCRiIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "butterfly": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSIzOCIgY3k9IjQ4IiByeD0iMjAiIHJ5PSIxNyIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDM4IDQ4KSIgZmlsbD0iI0Y5QjVDNCIvPjxlbGxpcHNlIGN4PSI4MiIgY3k9IjQ4IiByeD0iMjAiIHJ5PSIxNyIgdHJhbnNmb3JtPSJyb3RhdGUoMTggODIgNDgpIiBmaWxsPSIjRjlCNUM0Ii8+PGVsbGlwc2UgY3g9IjQyIiBjeT0iNzQiIHJ4PSIxNSIgcnk9IjEzIiB0cmFuc2Zvcm09InJvdGF0ZSgxOCA0MiA3NCkiIGZpbGw9IiNGREUwOUIiLz48ZWxsaXBzZSBjeD0iNzgiIGN5PSI3NCIgcng9IjE1IiByeT0iMTMiIHRyYW5zZm9ybT0icm90YXRlKC0xOCA3OCA3NCkiIGZpbGw9IiNGREUwOUIiLz48Y2lyY2xlIGN4PSIzNiIgY3k9IjQ2IiByPSI2IiBmaWxsPSIjRkZGMEY0Ii8+PGNpcmNsZSBjeD0iODQiIGN5PSI0NiIgcj0iNiIgZmlsbD0iI0ZGRjBGNCIvPjxyZWN0IHg9IjU2IiB5PSIzOCIgd2lkdGg9IjgiIGhlaWdodD0iNDQiIHJ4PSI0IiBmaWxsPSIjN0E2NTU3Ii8+PHBhdGggZD0iTTU4IDM4IFE1MCAyNCA0NCAyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0E2NTU3IiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTYyIDM4IFE3MCAyNCA3NiAyNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN0E2NTU3IiBzdHJva2Utd2lkdGg9IjIuOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "cat": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjkwIiByeD0iMjgiIHJ5PSI3IiBmaWxsPSIjRUNFMkQ2Ii8+PHBvbHlnb24gcG9pbnRzPSIzNiw0OCA0MiwyNCA1NiwzOCIgZmlsbD0iI0Y0Qzc5QiIvPjxwb2x5Z29uIHBvaW50cz0iODQsNDggNzgsMjQgNjQsMzgiIGZpbGw9IiNGNEM3OUIiLz48cG9seWdvbiBwb2ludHM9IjQxLDQ0IDQ0LDMwIDUzLDM5IiBmaWxsPSIjRjhBRkE2Ii8+PHBvbHlnb24gcG9pbnRzPSI3OSw0NCA3NiwzMCA2NywzOSIgZmlsbD0iI0Y4QUZBNiIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjYzIiByeD0iMjgiIHJ5PSIyNSIgZmlsbD0iI0Y3RDJBRCIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNjAiIHI9IjMuNCIgZmlsbD0iIzVBNEE0MiIvPjxjaXJjbGUgY3g9IjcyIiBjeT0iNjAiIHI9IjMuNCIgZmlsbD0iIzVBNEE0MiIvPjxwb2x5Z29uIHBvaW50cz0iNTYsNjcgNjQsNjcgNjAsNzIiIGZpbGw9IiNFODkyOEMiLz48cGF0aCBkPSJNNTMgNzQgUTYwIDc5IDY3IDc0IiBmaWxsPSJub25lIiBzdHJva2U9IiM4RjZBNTIiIHN0cm9rZS13aWR0aD0iMi42IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iMjgiIHkxPSI2NCIgeDI9IjQwIiB5Mj0iNjYiIHN0cm9rZT0iI0M3OUY3RCIgc3Ryb2tlLXdpZHRoPSIyLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI5MiIgeTE9IjY0IiB4Mj0iODAiIHkyPSI2NiIgc3Ryb2tlPSIjQzc5RjdEIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "chick": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjkwIiByeD0iMjQiIHJ5PSI3IiBmaWxsPSIjRjBFNUNDIi8+PGxpbmUgeDE9IjUwIiB5MT0iODIiIHgyPSI1MCIgeTI9IjkwIiBzdHJva2U9IiNGMEE1NUEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjcwIiB5MT0iODIiIHgyPSI3MCIgeTI9IjkwIiBzdHJva2U9IiNGMEE1NUEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MiIgcj0iMjYiIGZpbGw9IiNGRkU0N0EiLz48ZWxsaXBzZSBjeD0iMzgiIGN5PSI2NCIgcng9IjkiIHJ5PSIxMiIgdHJhbnNmb3JtPSJyb3RhdGUoLTE1IDM4IDY0KSIgZmlsbD0iI0Y5RDU1QyIvPjxlbGxpcHNlIGN4PSI4MiIgY3k9IjY0IiByeD0iOSIgcnk9IjEyIiB0cmFuc2Zvcm09InJvdGF0ZSgxNSA4MiA2NCkiIGZpbGw9IiNGOUQ1NUMiLz48cGF0aCBkPSJNNTUgMzcgUTYwIDI2IDY1IDM3IiBmaWxsPSIjRkZFNDdBIi8+PGNpcmNsZSBjeD0iNTAiIGN5PSI1OCIgcj0iMy4yIiBmaWxsPSIjNUE0QTQyIi8+PGNpcmNsZSBjeD0iNzAiIGN5PSI1OCIgcj0iMy4yIiBmaWxsPSIjNUE0QTQyIi8+PHBvbHlnb24gcG9pbnRzPSI1NCw2NCA2Niw2NCA2MCw3MiIgZmlsbD0iI0Y1OUY1NiIvPjxjaXJjbGUgY3g9IjQ0IiBjeT0iNjYiIHI9IjQiIGZpbGw9IiNGOUE4QTgiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9Ijc2IiBjeT0iNjYiIHI9IjQiIGZpbGw9IiNGOUE4QTgiIG9wYWNpdHk9IjAuNyIvPjwvc3ZnPg==", "clock": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNFOEI4N0QiIHN0cm9rZS13aWR0aD0iNiIvPjxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iNjAiIHkyPSIzNiIgc3Ryb2tlPSIjNUE0QTQyIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI2MCIgeTE9IjYwIiB4Mj0iNzgiIHkyPSI2NiIgc3Ryb2tlPSIjRTg5NjUyIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQiIGZpbGw9IiM1QTRBNDIiLz48L3N2Zz4=", "cloud": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRUJGNEZDIi8+PHBhdGggZD0iTTMwIDc2IGg2MCBhMTQgMTQgMCAwIDAgMCAtMjggYTE4IDE4IDAgMCAwIC0zNCAtNiBhMTQgMTQgMCAwIDAgLTI2IDEwIGExMiAxMiAwIDAgMCAwIDI0eiIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==", "comb": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0yOCA2MCA2MCkiPjxyZWN0IHg9IjIwIiB5PSI0MCIgd2lkdGg9IjgwIiBoZWlnaHQ9IjE0IiByeD0iNyIgZmlsbD0iI0Y0QTZCOCIvPjxnIGZpbGw9IiNGNEE2QjgiPjxyZWN0IHg9IjI1IiB5PSI1MiIgd2lkdGg9IjYiIGhlaWdodD0iMjQiIHJ4PSIzIi8+PHJlY3QgeD0iMzciIHk9IjUyIiB3aWR0aD0iNiIgaGVpZ2h0PSIyNCIgcng9IjMiLz48cmVjdCB4PSI0OSIgeT0iNTIiIHdpZHRoPSI2IiBoZWlnaHQ9IjI0IiByeD0iMyIvPjxyZWN0IHg9IjYxIiB5PSI1MiIgd2lkdGg9IjYiIGhlaWdodD0iMjQiIHJ4PSIzIi8+PHJlY3QgeD0iNzMiIHk9IjUyIiB3aWR0aD0iNiIgaGVpZ2h0PSIyNCIgcng9IjMiLz48cmVjdCB4PSI4NSIgeT0iNTIiIHdpZHRoPSI2IiBoZWlnaHQ9IjI0IiByeD0iMyIvPjwvZz48L2c+PC9zdmc+", "darkcloud": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0zMCA3NCBoNjAgYTE0IDE0IDAgMCAwIDAgLTI4IGExOCAxOCAwIDAgMCAtMzQgLTYgYTE0IDE0IDAgMCAwIC0yNiAxMCBhMTIgMTIgMCAwIDAgMCAyNHoiIGZpbGw9IiM5QUE1QjQiLz48cGF0aCBkPSJNNDAgODYgbC0zIDkgTTYwIDg2IGwtMyA5IE04MCA4NiBsLTMgOSIgc3Ryb2tlPSIjN0VCNEUyIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "day_night": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik02MCAxOCBBNDIgNDIgMCAwIDAgNjAgMTAyIFoiIGZpbGw9IiNGRkYxQzIiLz48cGF0aCBkPSJNNjAgMTggQTQyIDQyIDAgMCAxIDYwIDEwMiBaIiBmaWxsPSIjQzlEN0YwIi8+PGNpcmNsZSBjeD0iNDIiIGN5PSI2MCIgcj0iMTQiIGZpbGw9IiNGRkQ0NUEiLz48cGF0aCBkPSJNNzggNDYgQTE2IDE2IDAgMSAwIDg4IDcwIEExMiAxMiAwIDEgMSA3OCA0NiBaIiBmaWxsPSIjRkZFNjgwIi8+PC9zdmc+", "drum": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjQ2IiByeD0iMzQiIHJ5PSIxNCIgZmlsbD0iI0ZGRjhFRSIgc3Ryb2tlPSIjRTBCNjdEIiBzdHJva2Utd2lkdGg9IjQiLz48cGF0aCBkPSJNMjYgNDYgVjc2IEEzNCAxNCAwIDAgMCA5NCA3NiBWNDYiIGZpbGw9IiNGMjhCODIiLz48cGF0aCBkPSJNMjYgNTIgTDQ0IDc4IEw2MCA1NiBMNzYgNzggTDk0IDUyIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkU2QjgiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "duck": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijg0IiByeD0iMzQiIHJ5PSI4IiBmaWxsPSIjRERGMEZBIi8+PGVsbGlwc2UgY3g9IjU4IiBjeT0iNjgiIHJ4PSIyNiIgcnk9IjE4IiBmaWxsPSIjRkZFNjgwIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSI0NCIgcj0iMTUiIGZpbGw9IiNGRkU2ODAiLz48ZWxsaXBzZSBjeD0iMjkiIGN5PSI0NyIgcng9IjEwIiByeT0iNSIgZmlsbD0iI0Y1QTg1NSIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNDEiIHI9IjIuOCIgZmlsbD0iIzRBMzgyQiIvPjxwYXRoIGQ9Ik01MiA2OCBRNjggNjIgNzYgNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0YwQ0M1MiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", "ear": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRkZGMEU4Ii8+PHBhdGggZD0iTTU0IDI4IEMzNiAyOCAyOCA0MyAzMiA1OCBDMzQgNjcgNDIgNzEgNDUgNzggQzQ4IDg2IDU2IDkyIDY1IDg5IEM3NCA4NiA3OCA3NiA3NiA2NiBDNzQgNTYgODAgNDggNzYgMzggQzcyIDMxIDY0IDI4IDU0IDI4IFoiIGZpbGw9IiNGNUM2QUEiLz48cGF0aCBkPSJNNTMgNDAgQzQ0IDQwIDQxIDQ4IDQ0IDU3IEM0NyA2NCA1NiA2NCA1OCA3MiBDNTkgNzcgNjUgNzggNjcgNzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0UwOUU3RSIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNODIgNDggUTg4IDU2IDgyIDY0IE05MCA0MiBROTkgNTYgOTAgNzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzhDQzVGNSIgc3Ryb2tlLXdpZHRoPSIzLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "earth": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjODJCQ0VCIi8+PHBhdGggZD0iTTQwIDM4IFE1NiAzNiA1OCA1MCBRNTIgNjAgNDAgNTggUTMwIDUwIDQwIDM4IFoiIGZpbGw9IiM4Q0QwOTgiLz48cGF0aCBkPSJNNjggNTQgUTg2IDUyIDg2IDY4IFE3OCA4MCA2NCA3NiBRNjAgNjYgNjggNTQgWiIgZmlsbD0iIzhDRDA5OCIvPjxwYXRoIGQ9Ik00NiA3NiBRNTggNzQgNTggODQgUTQ4IDg4IDQ2IDc2IFoiIGZpbGw9IiM4Q0QwOTgiLz48L3N2Zz4=", "earthworm": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijg4IiByeD0iMzYiIHJ5PSI4IiBmaWxsPSIjRUJEQ0QwIi8+PHBhdGggZD0iTTI0IDcyIEMzNCA1MiwgNDggODIsIDYyIDYwIEM3NCA0MiwgODYgNzYsIDk4IDYyIiBmaWxsPSJub25lIiBzdHJva2U9IiNGMEEzOUEiIHN0cm9rZS13aWR0aD0iMTgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxwYXRoIGQ9Ik01MiA2NyBDNTYgNjQsIDU5IDYwLCA2MiA1OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkFEMEM5IiBzdHJva2Utd2lkdGg9IjE0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI5NSIgY3k9IjU5IiByPSIyLjgiIGZpbGw9IiM1QTRBNDIiLz48cGF0aCBkPSJNOTggNjUgUTk1IDY4IDkyIDY2IiBmaWxsPSJub25lIiBzdHJva2U9IiM1QTRBNDIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "egg_to_frog": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjI2IiBjeT0iNjAiIHI9IjE0IiBmaWxsPSIjRENFRURDIi8+PGNpcmNsZSBjeD0iMjMiIGN5PSI1NyIgcj0iNCIgZmlsbD0iIzVBNjY3MCIvPjxjaXJjbGUgY3g9IjI5IiBjeT0iNjMiIHI9IjQiIGZpbGw9IiM1QTY2NzAiLz48cGF0aCBkPSJNNDMgNjAgTDUwIDYwIiBzdHJva2U9IiNBODk4OEEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI2MCIgcj0iOSIgZmlsbD0iIzVFNkI3QiIvPjxwYXRoIGQ9Ik03MCA2MCBRNzggNTYgODAgNjQiIHN0cm9rZT0iIzVFNkI3QiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNODIgNjAgTDg4IDYwIiBzdHJva2U9IiNBODk4OEEiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTAwIiBjeT0iNjIiIHI9IjExIiBmaWxsPSIjOENEMDk4Ii8+PGNpcmNsZSBjeD0iOTYiIGN5PSI1MiIgcj0iNC41IiBmaWxsPSIjOENEMDk4Ii8+PGNpcmNsZSBjeD0iMTA0IiBjeT0iNTIiIHI9IjQuNSIgZmlsbD0iIzhDRDA5OCIvPjwvc3ZnPg==", "eraser": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0yNCA2MCA2MCkiPjxyZWN0IHg9IjI2IiB5PSI0MiIgd2lkdGg9IjY4IiBoZWlnaHQ9IjM2IiByeD0iOSIgZmlsbD0iI0Y2QjJDMSIvPjxyZWN0IHg9IjI2IiB5PSI0MiIgd2lkdGg9IjI2IiBoZWlnaHQ9IjM2IiByeD0iOCIgZmlsbD0iIzg5QzRGNCIvPjxyZWN0IHg9IjUwIiB5PSI0MiIgd2lkdGg9IjEyIiBoZWlnaHQ9IjM2IiBmaWxsPSIjRkZGRkZGIi8+PC9nPjwvc3ZnPg==", "eye": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRURGNEZDIi8+PHBhdGggZD0iTTIyIDYwIFE0MCAzNCA2MCAzNCBRODAgMzQgOTggNjAgUTgwIDg2IDYwIDg2IFE0MCA4NiAyMiA2MCBaIiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMTkiIGZpbGw9IiM4Q0M1RjUiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI5LjUiIGZpbGw9IiM0QTU1NjgiLz48Y2lyY2xlIGN4PSI1MyIgY3k9IjUzIiByPSI0LjUiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "fish": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQyIiBmaWxsPSIjRTZGNUZCIi8+PHBvbHlnb24gcG9pbnRzPSI4NCw2MCAxMDIsNDQgMTAyLDc2IiBmaWxsPSIjN0NDM0VCIi8+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjAiIHJ4PSIzMCIgcnk9IjIwIiBmaWxsPSIjOENEMEY1Ii8+PHBhdGggZD0iTTUyIDQwIFE2MCAyOCA2OCA0MSIgZmlsbD0iIzdDQzNFQiIvPjxwYXRoIGQ9Ik01NCA2MCBRNDYgNTIgNDYgNjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuNyIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iNTYiIHI9IjMuNSIgZmlsbD0iIzNCNEY1RSIvPjxjaXJjbGUgY3g9IjM5IiBjeT0iNTUiIHI9IjEuMiIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iNDIiIHI9IjQiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSIyMCIgY3k9IjUyIiByPSIyLjUiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "frog": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijg4IiByeD0iMzIiIHJ5PSI4IiBmaWxsPSIjRENFRURDIi8+PGVsbGlwc2UgY3g9IjM0IiBjeT0iNzgiIHJ4PSIxNCIgcnk9IjExIiBmaWxsPSIjOENEMDk4Ii8+PGVsbGlwc2UgY3g9Ijg2IiBjeT0iNzgiIHJ4PSIxNCIgcnk9IjExIiBmaWxsPSIjOENEMDk4Ii8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNjgiIHJ4PSIyOCIgcnk9IjIyIiBmaWxsPSIjOUJFMEE2Ii8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNzUiIHJ4PSIxOCIgcnk9IjEyIiBmaWxsPSIjRThGOUVBIi8+PGNpcmNsZSBjeD0iNDIiIGN5PSI0NiIgcj0iMTEiIGZpbGw9IiM5QkUwQTYiLz48Y2lyY2xlIGN4PSI3OCIgY3k9IjQ2IiByPSIxMSIgZmlsbD0iIzlCRTBBNiIvPjxjaXJjbGUgY3g9IjQyIiBjeT0iNDUiIHI9IjUiIGZpbGw9IiM0QTRBNEEiLz48Y2lyY2xlIGN4PSI3OCIgY3k9IjQ1IiByPSI1IiBmaWxsPSIjNEE0QTRBIi8+PGNpcmNsZSBjeD0iNDAuNSIgY3k9IjQzLjUiIHI9IjEuOCIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9Ijc2LjUiIGN5PSI0My41IiByPSIxLjgiIGZpbGw9IiNGRkZGRkYiLz48cGF0aCBkPSJNNDcgNjQgUTYwIDcyIDczIDY0IiBmaWxsPSJub25lIiBzdHJva2U9IiM1QThGNjMiIHN0cm9rZS13aWR0aD0iMy4yIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjYzIiByPSI0IiBmaWxsPSIjRjlBOEE4IiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjYzIiByPSI0IiBmaWxsPSIjRjlBOEE4IiBvcGFjaXR5PSIwLjciLz48L3N2Zz4=", "glass_cover": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0zNCAzOCBIODYgVjkwIEgzNCBaIiBmaWxsPSIjRTNGMkZEIiBvcGFjaXR5PSIwLjciIHN0cm9rZT0iIzhDQzVGNSIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHBhdGggZD0iTTYwIDUyIFE2OCA2MiA2NSA2OSBRNjAgNzQgNTUgNjkgUTUyIDYyIDYwIDUyIFoiIGZpbGw9IiNGNUE2NUIiLz48cmVjdCB4PSI0OCIgeT0iNzIiIHdpZHRoPSIyNCIgaGVpZ2h0PSIxNiIgcng9IjMiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "grasshopper": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijg0IiByeD0iMzQiIHJ5PSI3IiBmaWxsPSIjRTNGMkRDIi8+PHBhdGggZD0iTTY4IDYyIEw4NCAzNiBMOTggNjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzc1QkE3QSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48ZWxsaXBzZSBjeD0iNTYiIGN5PSI2MiIgcng9IjI4IiByeT0iMTIiIGZpbGw9IiM5MkQxOTYiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjU0IiByPSIxMCIgZmlsbD0iIzkyRDE5NiIvPjxjaXJjbGUgY3g9IjI3IiBjeT0iNTIiIHI9IjIuOCIgZmlsbD0iIzRBNEE0QSIvPjxwYXRoIGQ9Ik0yNiA0NSBRMTYgMzIgMTIgMzYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzYyOUY2NyIgc3Ryb2tlLXdpZHRoPSIyLjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "hand": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRkZGMEU2Ii8+PHJlY3QgeD0iNDQiIHk9IjI0IiB3aWR0aD0iMTEiIGhlaWdodD0iMzQiIHJ4PSI1LjUiIGZpbGw9IiNGNUM2QUEiLz48cmVjdCB4PSI1NyIgeT0iMjAiIHdpZHRoPSIxMSIgaGVpZ2h0PSIzOCIgcng9IjUuNSIgZmlsbD0iI0Y1QzZBQSIvPjxyZWN0IHg9IjcwIiB5PSIyNiIgd2lkdGg9IjExIiBoZWlnaHQ9IjM0IiByeD0iNS41IiBmaWxsPSIjRjVDNkFBIi8+PHJlY3QgeD0iODIiIHk9IjM4IiB3aWR0aD0iMTAiIGhlaWdodD0iMjgiIHJ4PSI1IiBmaWxsPSIjRjVDNkFBIi8+PHBhdGggZD0iTTM2IDU4IEwyNSA0OCBBNiA2IDAgMCAxIDM0IDQwIEw0NiA1MiBaIiBmaWxsPSIjRjVDNkFBIi8+PHJlY3QgeD0iNDEiIHk9IjUwIiB3aWR0aD0iNDkiIGhlaWdodD0iNDAiIHJ4PSIxOCIgZmlsbD0iI0Y1QzZBQSIvPjwvc3ZnPg==", "heart": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik02MCA5MCBDNjAgOTAgMjQgNjggMjQgNDQgQzI0IDMxIDM1IDI0IDQ2IDI0IEM1MyAyNCA1OCAyOSA2MCAzNSBDNjIgMjkgNjcgMjQgNzQgMjQgQzg1IDI0IDk2IDMxIDk2IDQ0IEM5NiA2OCA2MCA5MCA2MCA5MCBaIiBmaWxsPSIjRjI5NDhFIi8+PHBhdGggZD0iTTM4IDU2IEg0OCBMNTQgNDQgTDYyIDY2IEw2OCA1NCBIODIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=", "ice": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRThGNUZDIi8+PHBvbHlnb24gcG9pbnRzPSI2MCwyNCA5MCw0MCA5MCw3NiA2MCw5MiAzMCw3NiAzMCw0MCIgZmlsbD0iIzlFRDZGNSIvPjxwb2x5Z29uIHBvaW50cz0iNjAsMjQgOTAsNDAgNjAsNTYgMzAsNDAiIGZpbGw9IiNDN0VCRkYiLz48cG9seWdvbiBwb2ludHM9IjMwLDQwIDYwLDU2IDYwLDkyIDMwLDc2IiBmaWxsPSIjODJDNUVCIi8+PHBhdGggZD0iTTQwIDQ0IEw1MCAzOCIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iMC44Ii8+PC9zdmc+", "icon_big": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjOUZENkY1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMTgiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9IjAuNSIvPjwvc3ZnPg==", "icon_block": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM0IiBmaWxsPSIjRkZFOEU4IiBzdHJva2U9IiNGMDhBOEEiIHN0cm9rZS13aWR0aD0iNiIvPjxsaW5lIHgxPSIzNiIgeTE9Ijg0IiB4Mj0iODQiIHkyPSIzNiIgc3Ryb2tlPSIjRjA4QThBIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "icon_blood": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik02MCAyNCBDNjAgMjQgMzQgNTYgMzQgNzIgQTI2IDI2IDAgMCAwIDg2IDcyIEM4NiA1NiA2MCAyNCA2MCAyNCBaIiBmaWxsPSIjRjA4QThBIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNjgiIHJ4PSI1IiByeT0iOSIgdHJhbnNmb3JtPSJyb3RhdGUoLTE2IDQ4IDY4KSIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iMC40NSIvPjwvc3ZnPg==", "icon_cold": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjRTNGMkZEIi8+PGcgc3Ryb2tlPSIjNkFBOEUwIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGxpbmUgeDE9IjYwIiB5MT0iMzAiIHgyPSI2MCIgeTI9IjkwIi8+PGxpbmUgeDE9IjM0IiB5MT0iNDUiIHgyPSI4NiIgeTI9Ijc1Ii8+PGxpbmUgeDE9Ijg2IiB5MT0iNDUiIHgyPSIzNCIgeTI9Ijc1Ii8+PC9nPjwvc3ZnPg==", "icon_dark": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjOEQ5OUFFIi8+PHBhdGggZD0iTTY2IDM2IEEyMiAyMiAwIDEgMCA4MiA3MCBBMTcgMTcgMCAxIDEgNjYgMzYgWiIgZmlsbD0iI0ZGRTY4MCIvPjwvc3ZnPg==", "icon_energy": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjRkZGM0M0Ii8+PHBvbHlnb24gcG9pbnRzPSI2NCwyNCA0MCw2MiA1OCw2MiA1NCw5NiA4MCw1NCA2Miw1NCIgZmlsbD0iI0Y2QjI0QyIvPjwvc3ZnPg==", "icon_fast": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwb2x5Z29uIHBvaW50cz0iMzQsMzQgNjIsNjAgMzQsODYiIGZpbGw9IiM1OEIzODAiLz48cG9seWdvbiBwb2ludHM9IjYyLDM0IDkwLDYwIDYyLDg2IiBmaWxsPSIjOENEMDk4Ii8+PC9zdmc+", "icon_feather": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0zMCA4OCBRMzYgMjggOTIgMjQgUTgyIDcyIDMwIDg4IFoiIGZpbGw9IiNCNUQ4RjUiLz48cGF0aCBkPSJNMjYgOTIgUTU2IDYyIDg0IDMyIiBmaWxsPSJub25lIiBzdHJva2U9IiM2QUE4RTAiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "icon_germs": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjUyIiBjeT0iNTgiIHI9IjIwIiBmaWxsPSIjQTZEOUE4Ii8+PGNpcmNsZSBjeD0iODAiIGN5PSI3MiIgcj0iMTIiIGZpbGw9IiM4Q0QwOTgiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjU1IiByPSIzIiBmaWxsPSIjNEE1NTY4Ii8+PGNpcmNsZSBjeD0iNTgiIGN5PSI1NSIgcj0iMyIgZmlsbD0iIzRBNTU2OCIvPjwvc3ZnPg==", "icon_grow": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjI2IiB5PSI3MCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjI0IiByeD0iNCIgZmlsbD0iIzlGRDZGNSIvPjxyZWN0IHg9IjUyIiB5PSI1MCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjQ0IiByeD0iNCIgZmlsbD0iIzhDRDA5OCIvPjxyZWN0IHg9Ijc4IiB5PSIyOCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjY2IiByeD0iNCIgZmlsbD0iIzU4QjM4MCIvPjwvc3ZnPg==", "icon_heavy": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwb2x5Z29uIHBvaW50cz0iMzYsNDIgODQsNDIgOTQsOTAgMjYsOTAiIGZpbGw9IiM4QTk5QjAiLz48cGF0aCBkPSJNNDYgNDIgQTE0IDE0IDAgMCAxIDc0IDQyIiBmaWxsPSJub25lIiBzdHJva2U9IiM4QTk5QjAiIHN0cm9rZS13aWR0aD0iOCIvPjxwYXRoIGQ9Ik02MCAxOCBWMzQiIHN0cm9rZT0iI0U4OTY1MiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", "icon_hide": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjRENFRURDIi8+PHBhdGggZD0iTTMwIDYwIFE2MCAyOCA5MCA2MCBRNjAgOTIgMzAgNjAgWiIgZmlsbD0iIzhDRDA5OCIgb3BhY2l0eT0iMC40NSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEyIiBmaWxsPSIjNzVCQTdBIi8+PC9zdmc+", "icon_light": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNTQiIHI9IjI0IiBmaWxsPSIjRkZFMDdEIi8+PHJlY3QgeD0iNTAiIHk9Ijc2IiB3aWR0aD0iMjAiIGhlaWdodD0iMTYiIHJ4PSI1IiBmaWxsPSIjQjBCRUM1Ii8+PGcgc3Ryb2tlPSIjRkZENDVBIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGxpbmUgeDE9IjYwIiB5MT0iMTYiIHgyPSI2MCIgeTI9IjI0Ii8+PGxpbmUgeDE9IjIyIiB5MT0iNTQiIHgyPSIzMCIgeTI9IjU0Ii8+PGxpbmUgeDE9IjkwIiB5MT0iNTQiIHgyPSI5OCIgeTI9IjU0Ii8+PC9nPjwvc3ZnPg==", "icon_music": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM4IiBmaWxsPSIjRjJFRkZEIi8+PHBhdGggZD0iTTUyIDcyIFYzNCBMODIgMjggVjY2IiBmaWxsPSJub25lIiBzdHJva2U9IiM4QjdCRDgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSI3NCIgcj0iMTAiIGZpbGw9IiM4QjdCRDgiLz48Y2lyY2xlIGN4PSI3NCIgY3k9IjY4IiByPSIxMCIgZmlsbD0iIzhCN0JEOCIvPjwvc3ZnPg==", "icon_oxygen": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNjQiIHI9IjIyIiBmaWxsPSIjOUZENkY1Ii8+PGNpcmNsZSBjeD0iNzgiIGN5PSI0OCIgcj0iMTQiIGZpbGw9IiNDQkVCRjkiLz48dGV4dCB4PSIzNiIgeT0iNzEiIGZvbnQtc2l6ZT0iMjIiIGZvbnQtd2VpZ2h0PSI5MDAiIGZpbGw9IiNGRkZGRkYiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj5P4oKCPC90ZXh0Pjwvc3ZnPg==", "icon_pull": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjE0IiBmaWxsPSIjRjA4QThBIi8+PHBhdGggZD0iTTIwIDYwIEg0MCBNMTAwIDYwIEg4MCIgc3Ryb2tlPSIjNUI5QkQ1IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iMzQsNTAgNDgsNjAgMzQsNzAiIGZpbGw9IiM1QjlCRDUiLz48cG9seWdvbiBwb2ludHM9Ijg2LDUwIDcyLDYwIDg2LDcwIiBmaWxsPSIjNUI5QkQ1Ii8+PC9zdmc+", "icon_push": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjEyIiBmaWxsPSIjOTBBNEFFIi8+PHBhdGggZD0iTTQwIDYwIEgyMiBNODAgNjAgSDk4IiBzdHJva2U9IiNFODk2NTIiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSIyOCw1MCAxNCw2MCAyOCw3MCIgZmlsbD0iI0U4OTY1MiIvPjxwb2x5Z29uIHBvaW50cz0iOTIsNTAgMTA2LDYwIDkyLDcwIiBmaWxsPSIjRTg5NjUyIi8+PC9zdmc+", "icon_question": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM4IiBmaWxsPSIjRThFM0ZCIi8+PHRleHQgeD0iNjAiIHk9Ijc0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjQ4IiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjOEI3QkQ4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+PzwvdGV4dD48L3N2Zz4=", "icon_shield": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik02MCAyMCBMOTAgMzIgVjYwIFE5MCA4NCA2MCA5OCBRMzAgODQgMzAgNjAgVjMyIFoiIGZpbGw9IiM4Q0QwOTgiLz48cGF0aCBkPSJNNDggNjAgTDU2IDY4IEw3NCA0OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRkZGRkZGIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjwvc3ZnPg==", "icon_slow": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjM2IiB5PSIzNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjUyIiByeD0iNiIgZmlsbD0iIzhDQzVGNSIvPjxyZWN0IHg9IjY4IiB5PSIzNCIgd2lkdGg9IjE2IiBoZWlnaHQ9IjUyIiByeD0iNiIgZmlsbD0iIzhDQzVGNSIvPjwvc3ZnPg==", "icon_small": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjE0IiBmaWxsPSIjOUZENkY1Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMzYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0NCRDVFMSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSI2IDYiLz48L3N2Zz4=", "icon_spin": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjI2IiBmaWxsPSIjODJCQ0VCIi8+PHBhdGggZD0iTTI0IDYwIEEzNiAzNiAwIDAgMSA4OCAzOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNThCMzgwIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iODQsMjYgOTYsNDIgNzgsNDQiIGZpbGw9IiM1OEIzODAiLz48L3N2Zz4=", "icon_straight": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxsaW5lIHgxPSIyMCIgeTE9IjYwIiB4Mj0iODgiIHkyPSI2MCIgc3Ryb2tlPSIjRkZENDVBIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwb2x5Z29uIHBvaW50cz0iODIsNDYgMTAyLDYwIDgyLDc0IiBmaWxsPSIjRkZENDVBIi8+PC9zdmc+", "icon_vibrate": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjQ4IiB5PSIzNCIgd2lkdGg9IjI0IiBoZWlnaHQ9IjUyIiByeD0iNiIgZmlsbD0iIzhCN0JEOCIvPjxwYXRoIGQ9Ik0zNCA0NCBMMjggNTQgTDM0IDY0IEwyOCA3NCBNODYgNDQgTDkyIDU0IEw4NiA2NCBMOTIgNzQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0I1QThGNSIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "icon_warm": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM2IiBmaWxsPSIjRkZFN0NDIi8+PHBhdGggZD0iTTQyIDc0IFEzNiA1OCA0NCA0NiBNNjAgNzYgUTU0IDU4IDYyIDQ0IE03OCA3NCBRNzIgNTggODAgNDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0YwOEE1RCIgc3Ryb2tlLXdpZHRoPSI1LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "icon_zig": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0yMCA3MiBMNDIgNDAgTDYyIDc4IEw4NCAzOCBMMTAwIDYyIiBmaWxsPSJub25lIiBzdHJva2U9IiNGMDhBOEEiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+", "kangaroo": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik03NCA3OCBROTQgODQgMTAyIDY4IiBmaWxsPSJub25lIiBzdHJva2U9IiNEOUE3NzMiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGVsbGlwc2UgY3g9IjU2IiBjeT0iNjgiIHJ4PSIxOCIgcnk9IjIyIiBmaWxsPSIjRTNCNDgxIi8+PGNpcmNsZSBjeD0iNDgiIGN5PSI0MCIgcj0iMTIiIGZpbGw9IiNFM0I0ODEiLz48ZWxsaXBzZSBjeD0iNDQiIGN5PSIyNCIgcng9IjQiIHJ5PSIxMCIgZmlsbD0iI0UzQjQ4MSIvPjxlbGxpcHNlIGN4PSI1NCIgY3k9IjI0IiByeD0iNCIgcnk9IjEwIiBmaWxsPSIjRTNCNDgxIi8+PGNpcmNsZSBjeD0iNDQiIGN5PSIzOSIgcj0iMi42IiBmaWxsPSIjNEEzODJCIi8+PGVsbGlwc2UgY3g9IjQ4IiBjeT0iNzIiIHJ4PSI5IiByeT0iNyIgZmlsbD0iI0Y1REZDNiIvPjwvc3ZnPg==", "ladybug": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iMzYiIHI9IjExIiBmaWxsPSIjNUE0QTQyIi8+PGVsbGlwc2UgY3g9IjYwIiBjeT0iNjYiIHJ4PSIyOCIgcnk9IjI4IiBmaWxsPSIjRjI4NTgyIi8+PGxpbmUgeDE9IjYwIiB5MT0iMzgiIHgyPSI2MCIgeTI9Ijk0IiBzdHJva2U9IiM1QTRBNDIiIHN0cm9rZS13aWR0aD0iNCIvPjxjaXJjbGUgY3g9IjQ2IiBjeT0iNTYiIHI9IjQuNSIgZmlsbD0iIzVBNEE0MiIvPjxjaXJjbGUgY3g9Ijc0IiBjeT0iNTYiIHI9IjQuNSIgZmlsbD0iIzVBNEE0MiIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNzQiIHI9IjQiIGZpbGw9IiM1QTRBNDIiLz48Y2lyY2xlIGN4PSI3MiIgY3k9Ijc0IiByPSI0IiBmaWxsPSIjNUE0QTQyIi8+PHBhdGggZD0iTTU0IDI3IFE0OCAxOCA0NCAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUE0QTQyIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTY2IDI3IFE3MiAxOCA3NiAyMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUE0QTQyIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "leaf": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0yOCA4NCBRMjQgMzAgODggMjYgUTkyIDg0IDI4IDg0IFoiIGZpbGw9IiM5MkQxOTYiLz48cGF0aCBkPSJNMjQgOTAgUTU0IDYwIDgyIDMyIiBmaWxsPSJub25lIiBzdHJva2U9IiM1RTlFNjQiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTQ2IDY2IEw0NCA0OCBNNjAgNTQgTDcyIDU2IiBmaWxsPSJub25lIiBzdHJva2U9IiM1RTlFNjQiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "lungs": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik02MCAyMiBWNDgiIHN0cm9rZT0iI0YwQTU5QiIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNNTYgNDIgUTI2IDQyIDI0IDcyIFEyMiA5MiA0NCA5MCBRNTYgODggNTYgNjQgWiIgZmlsbD0iI0Y2QjJBQyIvPjxwYXRoIGQ9Ik02NCA0MiBROTQgNDIgOTYgNzIgUTk4IDkyIDc2IDkwIFE2NCA4OCA2NCA2NCBaIiBmaWxsPSIjRjZCMkFDIi8+PC9zdmc+", "magnet": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0zMiAzNiBWNjQgQTI4IDI4IDAgMCAwIDg4IDY0IFYzNiBINzAgVjY0IEExMCAxMCAwIDAgMSA1MCA2NCBWMzYgWiIgZmlsbD0iI0YwOEE4QSIvPjxyZWN0IHg9IjMyIiB5PSIyNiIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iI0Q1RENFNiIvPjxyZWN0IHg9IjcwIiB5PSIyNiIgd2lkdGg9IjE4IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iI0Q1RENFNiIvPjx0ZXh0IHg9IjM2IiB5PSIzOCIgZm9udC1zaXplPSIxMSIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzVBNjY3MCIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPk48L3RleHQ+PHRleHQgeD0iNzUiIHk9IjM4IiBmb250LXNpemU9IjExIiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjNUE2NjcwIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+UzwvdGV4dD48L3N2Zz4=", "magnet_repel": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjE0IiB5PSI0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjI4IiByeD0iNiIgZmlsbD0iIzgyQkNFQiIvPjxyZWN0IHg9IjM2IiB5PSI0NiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjI4IiByeD0iNCIgZmlsbD0iI0YwOEE4QSIvPjxyZWN0IHg9IjY4IiB5PSI0NiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjI4IiByeD0iNiIgZmlsbD0iIzgyQkNFQiIvPjxyZWN0IHg9IjY4IiB5PSI0NiIgd2lkdGg9IjE2IiBoZWlnaHQ9IjI4IiByeD0iNCIgZmlsbD0iI0YwOEE4QSIvPjx0ZXh0IHg9IjQwIiB5PSI2NSIgZm9udC1zaXplPSIxMyIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI0ZGRkZGRiIgZm9udC1mYW1pbHk9InNhbnMtc2VyaWYiPk48L3RleHQ+PHRleHQgeD0iNzIiIHk9IjY1IiBmb250LXNpemU9IjEzIiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjRkZGRkZGIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+TjwvdGV4dD48cGF0aCBkPSJNMzAgMzQgTDE4IDM0IE05MCAzNCBMMTAyIDM0IiBzdHJva2U9IiNFODk2NTIiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "mirror": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjU0IiByeD0iMjgiIHJ5PSIzNCIgZmlsbD0iI0UzRjJGRCIgc3Ryb2tlPSIjQzlBMDdBIiBzdHJva2Utd2lkdGg9IjYiLz48bGluZSB4MT0iNDQiIHkxPSIzNiIgeDI9IjcyIiB5Mj0iNjYiIHN0cm9rZT0iI0ZGRkZGRiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9IjAuOCIvPjxyZWN0IHg9IjU1IiB5PSI4OCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjE2IiByeD0iNCIgZmlsbD0iI0M5QTA3QSIvPjwvc3ZnPg==", "moon_crescent": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQyIiBmaWxsPSIjRThFRUY4Ii8+PHBhdGggZD0iTTY4IDI4IEEzMCAzMCAwIDEgMCA5MCA3NiBBMjQgMjQgMCAxIDEgNjggMjggWiIgZmlsbD0iI0ZGRTY4MCIvPjxjaXJjbGUgY3g9Ijc4IiBjeT0iMzgiIHI9IjMuNSIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9Ijg4IiBjeT0iNTAiIHI9IjIuMiIgZmlsbD0iI0ZGRkZGRiIvPjwvc3ZnPg==", "moon_full": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQyIiBmaWxsPSIjRThFRUY4Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iMjkiIGZpbGw9IiNGRkU2ODAiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjUyIiByPSI1IiBmaWxsPSIjRjJEMDVDIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjY4IiByPSI2IiBmaWxsPSIjRjJEMDVDIiBvcGFjaXR5PSIwLjciLz48Y2lyY2xlIGN4PSI3MiIgY3k9IjQ2IiByPSIzLjUiIGZpbGw9IiNGMkQwNUMiIG9wYWNpdHk9IjAuNyIvPjwvc3ZnPg==", "moon_seq": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0VFRjNGQyIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iNjAiIHI9IjE1IiBmaWxsPSIjRENFNUYyIiBzdHJva2U9IiM5QUE4QkQiIHN0cm9rZS13aWR0aD0iMS44Ii8+PHBhdGggZD0iTTI0IDQ1IEExNSAxNSAwIDAgMSAyNCA3NSBBOSAxNSAwIDAgMCAyNCA0NSBaIiBmaWxsPSIjRkZFMDY2IiBzdHJva2U9IiNDOTlBMkUiIHN0cm9rZS13aWR0aD0iMS4yIi8+PHBhdGggZD0iTTQxIDYwIEg0NyBNNDQuNSA1NyBMNDcuNSA2MCBMNDQuNSA2MyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNkU3RTk0IiBzdHJva2Utd2lkdGg9IjIuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNjIiIGN5PSI2MCIgcj0iMTUiIGZpbGw9IiNEQ0U1RjIiIHN0cm9rZT0iIzlBQThCRCIgc3Ryb2tlLXdpZHRoPSIxLjgiLz48cGF0aCBkPSJNNjIgNDUgQTE1IDE1IDAgMCAxIDYyIDc1IFoiIGZpbGw9IiNGRkUwNjYiIHN0cm9rZT0iI0M5OUEyRSIgc3Ryb2tlLXdpZHRoPSIxLjIiLz48cGF0aCBkPSJNNzkgNjAgSDg1IE04Mi41IDU3IEw4NS41IDYwIEw4Mi41IDYzIiBmaWxsPSJub25lIiBzdHJva2U9IiM2RTdFOTQiIHN0cm9rZS13aWR0aD0iMi40IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI5OSIgY3k9IjYwIiByPSIxNSIgZmlsbD0iI0ZGRkRGNyIgc3Ryb2tlPSIjNUI5QkQ1IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWRhc2hhcnJheT0iNCAzIi8+PHRleHQgeD0iOTkiIHk9IjY3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjIwIiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjNEE4NkM4IiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+PzwvdGV4dD48L3N2Zz4=", "nose": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRkZGMUU4Ii8+PHBhdGggZD0iTTYwIDI4IEM1OCA0NiA1MiA1OCA0MyA2NiBDMzYgNzIgMzkgODQgNDkgODUgQzUzIDg2IDU3IDgzIDYwIDgzIEM2MyA4MyA2NyA4NiA3MSA4NSBDODEgODQgODQgNzIgNzcgNjYgQzY4IDU4IDYyIDQ2IDYwIDI4IFoiIGZpbGw9IiNGNUM2QUEiLz48ZWxsaXBzZSBjeD0iNTAiIGN5PSI3NSIgcng9IjQuNSIgcnk9IjMuMiIgZmlsbD0iI0Q5OTQ3NSIvPjxlbGxpcHNlIGN4PSI3MCIgY3k9Ijc1IiByeD0iNC41IiByeT0iMy4yIiBmaWxsPSIjRDk5NDc1Ii8+PC9zdmc+", "paperclip": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRURGMEZBIi8+PGcgdHJhbnNmb3JtPSJyb3RhdGUoLTM1IDYwIDYwKSI+PHBhdGggZD0iTTM2IDQ2IEg3NCBBMTYgMTYgMCAwIDEgNzQgNzggSDQwIEExMSAxMSAwIDAgMSA0MCA1NiBINzAgQTYgNiAwIDAgMSA3MCA2OCBINDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdFOTdDMiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L2c+PC9zdmc+", "papercup": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwb2x5Z29uIHBvaW50cz0iMzQsMzAgODYsMzAgNzYsOTIgNDQsOTIiIGZpbGw9IiNGRkZGRkYiLz48cmVjdCB4PSIzMCIgeT0iMjUiIHdpZHRoPSI2MCIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0iI0UzRUFGMCIvPjxwYXRoIGQ9Ik0zOCA1NiBRNjAgNjIgODIgNTYgTDgwIDY4IFE2MCA3NCA0MCA2OCBaIiBmaWxsPSIjRkZEOUEwIi8+PC9zdmc+", "rabbit": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI0NyIgY3k9IjMwIiByeD0iOCIgcnk9IjIwIiBmaWxsPSIjRjdFQUU0Ii8+PGVsbGlwc2UgY3g9IjQ3IiBjeT0iMzAiIHJ4PSI0IiByeT0iMTMiIGZpbGw9IiNGNkMyQzciLz48ZWxsaXBzZSBjeD0iNzMiIGN5PSIzMCIgcng9IjgiIHJ5PSIyMCIgZmlsbD0iI0Y3RUFFNCIvPjxlbGxpcHNlIGN4PSI3MyIgY3k9IjMwIiByeD0iNCIgcnk9IjEzIiBmaWxsPSIjRjZDMkM3Ii8+PGNpcmNsZSBjeD0iNjAiIGN5PSI2OCIgcj0iMjYiIGZpbGw9IiNGQkY0RjAiLz48Y2lyY2xlIGN4PSI1MCIgY3k9IjY0IiByPSIzLjIiIGZpbGw9IiM1QTRBNDIiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjY0IiByPSIzLjIiIGZpbGw9IiM1QTRBNDIiLz48Y2lyY2xlIGN4PSI2MCIgY3k9IjcyIiByPSIzLjIiIGZpbGw9IiNGMjlFOUUiLz48Y2lyY2xlIGN4PSI0MyIgY3k9IjcyIiByPSI0IiBmaWxsPSIjRjlCOEI4IiBvcGFjaXR5PSIwLjYiLz48Y2lyY2xlIGN4PSI3NyIgY3k9IjcyIiByPSI0IiBmaWxsPSIjRjlCOEI4IiBvcGFjaXR5PSIwLjYiLz48L3N2Zz4=", "rainbow": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0yMiA3OCBBMzggMzggMCAwIDEgOTggNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Y0OUE5QSIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzEgNzggQTI5IDI5IDAgMCAxIDg5IDc4IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkQ1ODQiIHN0cm9rZS13aWR0aD0iOSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTQwIDc4IEEyMCAyMCAwIDAgMSA4MCA3OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOUFEOUE4IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00OSA3OCBBMTEgMTEgMCAwIDEgNzEgNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzkzQzRGMCIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyNSIgY3k9IjgwIiByPSIxMSIgZmlsbD0iI0ZGRkZGRiIvPjxjaXJjbGUgY3g9Ijk1IiBjeT0iODAiIHI9IjExIiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "seasons": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjIwIiB5PSIyMCIgd2lkdGg9IjM4IiBoZWlnaHQ9IjM4IiByeD0iMTAiIGZpbGw9IiNGREUwRTYiLz48cmVjdCB4PSI2MiIgeT0iMjAiIHdpZHRoPSIzOCIgaGVpZ2h0PSIzOCIgcng9IjEwIiBmaWxsPSIjRENGMkUwIi8+PHJlY3QgeD0iMjAiIHk9IjYyIiB3aWR0aD0iMzgiIGhlaWdodD0iMzgiIHJ4PSIxMCIgZmlsbD0iI0ZERThDOCIvPjxyZWN0IHg9IjYyIiB5PSI2MiIgd2lkdGg9IjM4IiBoZWlnaHQ9IjM4IiByeD0iMTAiIGZpbGw9IiNEQ0VDRjgiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjM5IiByPSI5IiBmaWxsPSIjRjk5RkI0Ii8+PGNpcmNsZSBjeD0iODEiIGN5PSIzOSIgcj0iOSIgZmlsbD0iI0ZGRDg1QyIvPjxwYXRoIGQ9Ik0zMSA4NSBRMzkgNzAgNDcgODUgWiIgZmlsbD0iI0U4OTY1MiIvPjxjaXJjbGUgY3g9IjgxIiBjeT0iODEiIHI9IjgiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "shadow": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzAiIHI9IjE0IiBmaWxsPSIjRkZEOTY2Ii8+PHJlY3QgeD0iNTIiIHk9IjQyIiB3aWR0aD0iMTYiIGhlaWdodD0iNDQiIHJ4PSI2IiBmaWxsPSIjOTJEMTk2Ii8+PGVsbGlwc2UgY3g9IjgyIiBjeT0iODYiIHJ4PSIyMiIgcnk9IjciIGZpbGw9IiM5QUE1QjQiIG9wYWNpdHk9IjAuNjUiLz48bGluZSB4MT0iNDQiIHkxPSI0MCIgeDI9IjYyIiB5Mj0iNTQiIHN0cm9rZT0iI0ZGRDk2NiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtZGFzaGFycmF5PSI0IDQiLz48L3N2Zz4=", "sleep_zzz": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjUyIiBjeT0iNjgiIHI9IjI4IiBmaWxsPSIjRjVFQ0UyIi8+PHBhdGggZD0iTTQwIDY2IFE0NSA3MSA1MCA2NiBNNTYgNjYgUTYxIDcxIDY2IDY2IiBmaWxsPSJub25lIiBzdHJva2U9IiM2RTVBNEYiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHRleHQgeD0iNzIiIHk9IjQ4IiBmb250LXNpemU9IjIyIiBmb250LXdlaWdodD0iOTAwIiBmaWxsPSIjN0NBOEQxIiBmb250LWZhbWlseT0ic2Fucy1zZXJpZiI+WjwvdGV4dD48dGV4dCB4PSI4NCIgeT0iMzQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZpbGw9IiM5QkMwRTIiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIj56PC90ZXh0Pjwvc3ZnPg==", "snail": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MiIgY3k9IjgzIiByeD0iMzQiIHJ5PSI5IiBmaWxsPSIjRThEOEI1Ii8+PHBhdGggZD0iTTMwIDgyIFEzMCA3MiA0MiA3MiBMODYgNzIgUTk2IDcyIDk2IDY0IFE5NiA1OCA4OCA1OCBRODAgNTggNzggNjgiIGZpbGw9IiNGMkUyQkUiLz48Y2lyY2xlIGN4PSI2MiIgY3k9IjU5IiByPSIyMSIgZmlsbD0iI0YwQjU4RSIvPjxwYXRoIGQ9Ik02MiA1OSBtLTEyIDAgYTEyIDEyIDAgMSAxIDI0IDAgYTkgOSAwIDEgMSAtMTggMCBhNSA1IDAgMSAxIDEwIDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0Q5OEI2MiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48bGluZSB4MT0iODgiIHkxPSI1OCIgeDI9Ijk0IiB5Mj0iNDUiIHN0cm9rZT0iI0Q3QkU5MiIgc3Ryb2tlLXdpZHRoPSIzLjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI4MiIgeTE9IjU5IiB4Mj0iODQiIHkyPSI0NSIgc3Ryb2tlPSIjRDdCRTkyIiBzdHJva2Utd2lkdGg9IjMuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iOTQiIGN5PSI0NCIgcj0iMyIgZmlsbD0iIzVBNEE0MiIvPjxjaXJjbGUgY3g9Ijg0IiBjeT0iNDQiIHI9IjMiIGZpbGw9IiM1QTRBNDIiLz48Y2lyY2xlIGN4PSI5MiIgY3k9IjY1IiByPSIyLjIiIGZpbGw9IiM1QTRBNDIiLz48L3N2Zz4=", "snowflake": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRThGNEZDIi8+PGcgc3Ryb2tlPSIjODVDMUU5IiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCI+PGxpbmUgeDE9IjYwIiB5MT0iMjQiIHgyPSI2MCIgeTI9Ijk2Ii8+PGxpbmUgeDE9IjI5IiB5MT0iNDIiIHgyPSI5MSIgeTI9Ijc4Ii8+PGxpbmUgeDE9IjkxIiB5MT0iNDIiIHgyPSIyOSIgeTI9Ijc4Ii8+PC9nPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjkiIGZpbGw9IiNGRkZGRkYiLz48L3N2Zz4=", "soap": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjI0IiB5PSI0OCIgd2lkdGg9IjcyIiBoZWlnaHQ9IjQ0IiByeD0iMTgiIGZpbGw9IiNBNkUzRDAiLz48cmVjdCB4PSIzMiIgeT0iNTUiIHdpZHRoPSI1NiIgaGVpZ2h0PSIzMCIgcng9IjEyIiBmaWxsPSIjQzRGMEUyIi8+PGNpcmNsZSBjeD0iMzgiIGN5PSIzNCIgcj0iOSIgZmlsbD0iI0Q5RjJGQyIvPjxjaXJjbGUgY3g9IjU4IiBjeT0iMjQiIHI9IjYiIGZpbGw9IiNEOUYyRkMiLz48Y2lyY2xlIGN4PSI4MiIgY3k9IjMyIiByPSIxMSIgZmlsbD0iI0Q5RjJGQyIvPjwvc3ZnPg==", "speaker": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjI0IiB5PSI0NiIgd2lkdGg9IjIwIiBoZWlnaHQ9IjI4IiByeD0iNCIgZmlsbD0iIzhDQzVGNSIvPjxwb2x5Z29uIHBvaW50cz0iNDQsNDYgNzAsMjYgNzAsOTQgNDQsNzQiIGZpbGw9IiM2QUE4RTAiLz48cGF0aCBkPSJNODAgNDYgUTkwIDYwIDgwIDc0IE04OCAzNiBRMTA0IDYwIDg4IDg0IiBmaWxsPSJub25lIiBzdHJva2U9IiM4Q0M1RjUiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", "spider": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxnIHN0cm9rZT0iIzZDNkE3OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik00NiA1NiBMMjYgNDIiLz48cGF0aCBkPSJNNDYgNjIgTDIyIDU4Ii8+PHBhdGggZD0iTTQ2IDY4IEwyNCA3NCIvPjxwYXRoIGQ9Ik00NiA3NCBMMzAgODgiLz48cGF0aCBkPSJNNzQgNTYgTDk0IDQyIi8+PHBhdGggZD0iTTc0IDYyIEw5OCA1OCIvPjxwYXRoIGQ9Ik03NCA2OCBMOTYgNzQiLz48cGF0aCBkPSJNNzQgNzQgTDkwIDg4Ii8+PC9nPjxlbGxpcHNlIGN4PSI2MCIgY3k9IjY4IiByeD0iMTgiIHJ5PSIxNiIgZmlsbD0iIzhBODc5OCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNDgiIHI9IjEyIiBmaWxsPSIjOEE4Nzk4Ii8+PGNpcmNsZSBjeD0iNTUiIGN5PSI0NiIgcj0iMi41IiBmaWxsPSIjRkZGRkZGIi8+PGNpcmNsZSBjeD0iNjUiIGN5PSI0NiIgcj0iMi41IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+", "star": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQyIiBmaWxsPSIjRTlFQ0Y4Ii8+PHBvbHlnb24gcG9pbnRzPSI2MCwyMiA3MCw0NSA5NSw0NyA3Niw2MyA4Miw4OCA2MCw3NCAzOCw4OCA0NCw2MyAyNSw0NyA1MCw0NSIgZmlsbD0iI0ZGRDk2NiIgc3Ryb2tlPSIjRkZEOTY2IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI1MiIgY3k9IjU3IiByPSIyLjgiIGZpbGw9IiM4QzYyMzkiLz48Y2lyY2xlIGN4PSI2OCIgY3k9IjU3IiByPSIyLjgiIGZpbGw9IiM4QzYyMzkiLz48L3N2Zz4=", "stomach": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik01NCAyNCBWNDIgQzMyIDQyIDI4IDc0IDQ0IDg2IEM2NCA5OCA5MiA4NCA4NiA1OCBDODIgNDQgNzAgNDIgNjIgNDgiIGZpbGw9IiNGNUJBOUUiIHN0cm9rZT0iI0UzOTk3OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", "stone": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijg4IiByeD0iMzQiIHJ5PSI4IiBmaWxsPSIjRTVFMURDIi8+PHBhdGggZD0iTTI0IDcyIFEyMiA0NiA0NiA0MCBRNzQgMzQgOTAgNTQgUTEwMCA2OCA4OCA4MCBRNzAgODggNDIgODUgUTI2IDg0IDI0IDcyIFoiIGZpbGw9IiNCNUIyQUQiLz48cGF0aCBkPSJNMzQgNTggUTQ2IDQ2IDY2IDQ2IiBmaWxsPSJub25lIiBzdHJva2U9IiNENUQyQ0UiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIwLjciLz48L3N2Zz4=", "sun": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxnIHN0cm9rZT0iI0ZGRDE1QyIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSI2MCIgeTE9IjE4IiB4Mj0iNjAiIHkyPSIyNyIvPjxsaW5lIHgxPSI2MCIgeTE9IjkzIiB4Mj0iNjAiIHkyPSIxMDIiLz48bGluZSB4MT0iMTgiIHkxPSI2MCIgeDI9IjI3IiB5Mj0iNjAiLz48bGluZSB4MT0iOTMiIHkxPSI2MCIgeDI9IjEwMiIgeTI9IjYwIi8+PGxpbmUgeDE9IjMwIiB5MT0iMzAiIHgyPSIzNyIgeTI9IjM3Ii8+PGxpbmUgeDE9IjgzIiB5MT0iODMiIHgyPSI5MCIgeTI9IjkwIi8+PGxpbmUgeDE9IjkwIiB5MT0iMzAiIHgyPSI4MyIgeTI9IjM3Ii8+PGxpbmUgeDE9IjM3IiB5MT0iODMiIHgyPSIzMCIgeTI9IjkwIi8+PC9nPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjI2IiBmaWxsPSIjRkZEOTY2Ii8+PGNpcmNsZSBjeD0iNTAiIGN5PSI1NyIgcj0iMyIgZmlsbD0iIzhDNjIzOSIvPjxjaXJjbGUgY3g9IjcwIiBjeT0iNTciIHI9IjMiIGZpbGw9IiM4QzYyMzkiLz48cGF0aCBkPSJNNTMgNjYgUTYwIDcyIDY3IDY2IiBmaWxsPSJub25lIiBzdHJva2U9IiM4QzYyMzkiIHN0cm9rZS13aWR0aD0iMi44IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", "theme_all": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjZERiIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRkZFRkM3Ii8+PHBvbHlnb24gcG9pbnRzPSI2MCwyMCA3MCw0NiA5OCw0OCA3Nyw2NiA4NCw5NCA2MCw3OCAzNiw5NCA0Myw2NiAyMiw0OCA1MCw0NiIgZmlsbD0iI0ZGRDQ1QSIgc3Ryb2tlPSIjRjBCODM4IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI1MSIgY3k9IjU2IiByPSIzLjQiIGZpbGw9IiM2RTUwMzQiLz48Y2lyY2xlIGN4PSI2OSIgY3k9IjU2IiByPSIzLjQiIGZpbGw9IiM2RTUwMzQiLz48cGF0aCBkPSJNNTQgNjYgUTYwIDcyIDY2IDY2IiBmaWxsPSJub25lIiBzdHJva2U9IiM2RTUwMzQiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "theme_animals": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0VDRjlGMSIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjQiIHI9IjM2IiBmaWxsPSIjREZGNUU2Ii8+PGVsbGlwc2UgY3g9IjQ0IiBjeT0iNDYiIHJ4PSIxNCIgcnk9IjE4IiB0cmFuc2Zvcm09InJvdGF0ZSgtMjQgNDQgNDYpIiBmaWxsPSIjRkZFNkI4Ii8+PGVsbGlwc2UgY3g9Ijc2IiBjeT0iNDYiIHJ4PSIxNCIgcnk9IjE4IiB0cmFuc2Zvcm09InJvdGF0ZSgyNCA3NiA0NikiIGZpbGw9IiNGRkU2QjgiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI2NyIgcng9IjIyIiByeT0iMTgiIGZpbGw9IiNGRkQ5NjYiLz48cmVjdCB4PSI1MSIgeT0iNTEiIHdpZHRoPSI2IiBoZWlnaHQ9IjMyIiByeD0iMyIgZmlsbD0iIzZFNUE0RiIgb3BhY2l0eT0iMC44MiIvPjxyZWN0IHg9IjY0IiB5PSI1MSIgd2lkdGg9IjYiIGhlaWdodD0iMzIiIHJ4PSIzIiBmaWxsPSIjNkU1QTRGIiBvcGFjaXR5PSIwLjgyIi8+PGNpcmNsZSBjeD0iNDIiIGN5PSI2MiIgcj0iMy40IiBmaWxsPSIjNUE0QTQyIi8+PHBhdGggZD0iTTQwIDUzIFEzMiA0MiAyNyA0NSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNkU1QTRGIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NyA1MSBRNDMgMzggMzkgMzkiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzZFNUE0RiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSI0MyIgY3k9IjcwIiByPSIzLjYiIGZpbGw9IiNGOUE4QTgiIG9wYWNpdHk9IjAuNzUiLz48L3N2Zz4=", "theme_body": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjFFQiIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM4IiBmaWxsPSIjRkNFNURDIi8+PHBhdGggZD0iTTYwIDkwIEM2MCA5MCAyNiA3MCAyNiA0NyBDMjYgMzQgMzYgMjcgNDcgMjcgQzUzIDI3IDU4IDMxIDYwIDM2IEM2MiAzMSA2NyAyNyA3MyAyNyBDODQgMjcgOTQgMzQgOTQgNDcgQzk0IDcwIDYwIDkwIDYwIDkwIFoiIGZpbGw9IiNGNTlGOEUiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjQ2IiByPSI1LjUiIGZpbGw9IiNGRkZGRkYiIG9wYWNpdHk9IjAuNDgiLz48cGF0aCBkPSJNNTAgNjEgUTYwIDcwIDcwIDYxIiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=", "theme_physics": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0YyRUZGRCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM4IiBmaWxsPSIjRThFM0ZCIi8+PHBhdGggZD0iTTM1IDQyIFY2NCBBMjUgMjUgMCAwIDAgODUgNjQgVjQyIEg2OSBWNjQgQTkgOSAwIDAgMSA1MSA2NCBWNDIgWiIgZmlsbD0iI0YwOEE4QSIvPjxyZWN0IHg9IjM1IiB5PSIzMyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjEzIiByeD0iNCIgZmlsbD0iI0Q1RENFNiIvPjxyZWN0IHg9IjY5IiB5PSIzMyIgd2lkdGg9IjE2IiBoZWlnaHQ9IjEzIiByeD0iNCIgZmlsbD0iI0Q1RENFNiIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iMjkiIHI9IjYuNSIgZmlsbD0iIzhDQzVGNSIvPjxjaXJjbGUgY3g9Ijg5IiBjeT0iMjciIHI9IjQuNSIgZmlsbD0iI0ZGRTA3RCIvPjwvc3ZnPg==", "theme_space": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0VERjVGRCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjM4IiBmaWxsPSIjRENFQ0ZEIi8+PGNpcmNsZSBjeD0iNDciIGN5PSI1MCIgcj0iMTkiIGZpbGw9IiNGRkQ4NkIiLz48ZyBzdHJva2U9IiNGRkQ4NkIiIHN0cm9rZS13aWR0aD0iNC41IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSI0NyIgeTE9IjIzIiB4Mj0iNDciIHkyPSIxNyIvPjxsaW5lIHgxPSIyMyIgeTE9IjUwIiB4Mj0iMTciIHkyPSI1MCIvPjxsaW5lIHgxPSIzMCIgeTE9IjMzIiB4Mj0iMjUiIHkyPSIyOCIvPjxsaW5lIHgxPSI2NCIgeTE9IjMzIiB4Mj0iNjkiIHkyPSIyOCIvPjwvZz48cGF0aCBkPSJNNDYgNzggaDM2IGExMiAxMiAwIDAgMCAwIC0yNCBhMTUgMTUgMCAwIDAgLTI5IC0yIGExMSAxMSAwIDAgMCAtNyAyNnoiIGZpbGw9IiNGRkZGRkYiLz48Y2lyY2xlIGN4PSI4OCIgY3k9IjMyIiByPSI1LjUiIGZpbGw9IiNGRkYwOTkiLz48L3N2Zz4=", "tongue": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0yNiA0MiBRNjAgMzIgOTQgNDIgUTk0IDc0IDYwIDc2IFEyNiA3NCAyNiA0MiBaIiBmaWxsPSIjRjVCNUI4Ii8+PHBhdGggZD0iTTQwIDUwIFE2MCAxMDAgODAgNTAgWiIgZmlsbD0iI0VFODI4OCIvPjxsaW5lIHgxPSI2MCIgeTE9IjU0IiB4Mj0iNjAiIHkyPSI4MiIgc3Ryb2tlPSIjRDk2ODcwIiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "tooth": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0zNiAzMiBRNjAgMjIgODQgMzIgUTk0IDUwIDgyIDc2IFE3NCA5NCA2NiA5MCBRNjAgNzIgNTQgOTAgUTQ2IDk0IDM4IDc2IFEyNiA1MCAzNiAzMiBaIiBmaWxsPSIjRkZGRkZGIiBzdHJva2U9IiNENURDRTYiIHN0cm9rZS13aWR0aD0iMyIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNDgiIHI9IjMiIGZpbGw9IiM4Q0M1RjUiLz48L3N2Zz4=", "toothbrush": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0zOCA2MCA2MCkiPjxyZWN0IHg9IjIwIiB5PSI1NSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjEyIiByeD0iNiIgZmlsbD0iIzdFRDRDOCIvPjxyZWN0IHg9IjI0IiB5PSI0MiIgd2lkdGg9IjI0IiBoZWlnaHQ9IjE0IiByeD0iNCIgZmlsbD0iI0ZGRkZGRiIvPjxwYXRoIGQ9Ik0yNyA0MiBRMzEgMzIgMzkgMzYgUTQ2IDMyIDQ2IDQyIiBmaWxsPSIjOENDNUY1Ii8+PC9nPjwvc3ZnPg==", "towel": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxyZWN0IHg9IjI4IiB5PSIyOCIgd2lkdGg9IjY0IiBoZWlnaHQ9IjYyIiByeD0iMTAiIGZpbGw9IiNCNUQ4RjUiLz48cmVjdCB4PSIyOCIgeT0iNjQiIHdpZHRoPSI2NCIgaGVpZ2h0PSIxMCIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iMC43Ii8+PHBhdGggZD0iTTI4IDg0IFEzOCA5MiA0OCA4NCBRNTggOTIgNjggODQgUTc4IDkyIDkyIDg0IiBmaWxsPSJub25lIiBzdHJva2U9IiM5NkMyRTgiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "turtle": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxlbGxpcHNlIGN4PSI2MCIgY3k9Ijg2IiByeD0iMzQiIHJ5PSI3IiBmaWxsPSIjRENFQkRDIi8+PGVsbGlwc2UgY3g9IjM4IiBjeT0iODAiIHJ4PSI4IiByeT0iNiIgZmlsbD0iIzlGRDNBNCIvPjxlbGxpcHNlIGN4PSI3OCIgY3k9IjgwIiByeD0iOCIgcnk9IjYiIGZpbGw9IiM5RkQzQTQiLz48ZWxsaXBzZSBjeD0iOTAiIGN5PSI2NCIgcng9IjEzIiByeT0iMTEiIGZpbGw9IiNBNURCQTkiLz48Y2lyY2xlIGN4PSI5NCIgY3k9IjYxIiByPSIyLjgiIGZpbGw9IiM0QTRBNEEiLz48cGF0aCBkPSJNMjYgNzYgQTMyIDMwIDAgMCAxIDg4IDc2IFoiIGZpbGw9IiM3N0I1OEMiLz48cmVjdCB4PSIyNCIgeT0iNzIiIHdpZHRoPSI2NiIgaGVpZ2h0PSI4IiByeD0iNCIgZmlsbD0iI0NCRTNCOCIvPjxjaXJjbGUgY3g9IjQ4IiBjeT0iNjAiIHI9IjgiIGZpbGw9IiM5NUNDQTQiLz48Y2lyY2xlIGN4PSI2NiIgY3k9IjU5IiByPSI5IiBmaWxsPSIjOTVDQ0E0Ii8+PGNpcmNsZSBjeD0iNTciIGN5PSI0OCIgcj0iNiIgZmlsbD0iIzk1Q0NBNCIvPjwvc3ZnPg==", "umbrella": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik0yMiA2MCBBMzggMzQgMCAwIDEgOTggNjAgWiIgZmlsbD0iIzhDQkNFQiIvPjxwYXRoIGQ9Ik02MCA2MCBWODggQTggOCAwIDAgMSA0NCA4OCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNkU1QTRGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxsaW5lIHgxPSI2MCIgeTE9IjIwIiB4Mj0iNjAiIHkyPSIyOCIgc3Ryb2tlPSIjNkU1QTRGIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==", "water_drop": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRTZGNEZDIi8+PHBhdGggZD0iTTYwIDIyIEM2MCAyMiAzMCA1NiAzMCA3NCBBMzAgMzAgMCAwIDAgOTAgNzQgQzkwIDU2IDYwIDIyIDYwIDIyIFoiIGZpbGw9IiM3Q0MzRUIiLz48ZWxsaXBzZSBjeD0iNDgiIGN5PSI3MCIgcng9IjYiIHJ5PSIxMCIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDQ4IDcwKSIgZmlsbD0iI0ZGRkZGRiIgb3BhY2l0eT0iMC41NSIvPjwvc3ZnPg==", "whale": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQyIiBmaWxsPSIjRTVGM0ZDIi8+PHBhdGggZD0iTTI0IDY4IFEyNiA0MCA2MiA0MiBRODggNDQgOTIgNjYgUTkyIDc4IDYyIDc4IFEyNCA3OCAyNCA2OCBaIiBmaWxsPSIjODJCQ0VCIi8+PHBhdGggZD0iTTg4IDY0IEwxMDQgNTIgTDEwMCA2NiBMMTA0IDc2IFoiIGZpbGw9IiM4MkJDRUIiLz48cGF0aCBkPSJNMjggNzAgUTU2IDc2IDc2IDY4IiBmaWxsPSIjRkZGRkZGIiBvcGFjaXR5PSIwLjc1Ii8+PGNpcmNsZSBjeD0iMzgiIGN5PSI2MCIgcj0iMy4yIiBmaWxsPSIjM0I0RjVFIi8+PHBhdGggZD0iTTU2IDQyIFE1MCAyOCA0NCAzMCBNNTYgNDIgUTYyIDI4IDY4IDMwIiBmaWxsPSJub25lIiBzdHJva2U9IiNCNUUwRkEiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "wind": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxjaXJjbGUgY3g9IjYwIiBjeT0iNjAiIHI9IjQwIiBmaWxsPSIjRUJGN0Y1Ii8+PHBhdGggZD0iTTI0IDQ2IEg3NCBBMTAgMTAgMCAxIDAgNjYgMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzg1Q0ZDOCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMjIgNjIgSDg2IEE5IDkgMCAxIDEgNzggNzgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0E2REVEOCIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48cGF0aCBkPSJNMzAgNzggSDYyIiBmaWxsPSJub25lIiBzdHJva2U9IiM4NUNGQzgiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+", "wings": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwYXRoIGQ9Ik01NiA3MCBRMjQgMzAgMTggNDYgUTIwIDc0IDU2IDc2IFoiIGZpbGw9IiNCNUQ4RjUiLz48cGF0aCBkPSJNNjQgNzAgUTk2IDMwIDEwMiA0NiBRMTAwIDc0IDY0IDc2IFoiIGZpbGw9IiNCNUQ4RjUiLz48ZWxsaXBzZSBjeD0iNjAiIGN5PSI3MCIgcng9IjEwIiByeT0iMTgiIGZpbGw9IiM3Q0E4RDEiLz48L3N2Zz4=", "woodblock": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyMiIgZmlsbD0iI0ZGRjhGMCIvPjxwb2x5Z29uIHBvaW50cz0iNjAsMjQgOTQsNDIgNjAsNjAgMjYsNDIiIGZpbGw9IiNFOEMzOTEiLz48cG9seWdvbiBwb2ludHM9IjI2LDQyIDYwLDYwIDYwLDk0IDI2LDc2IiBmaWxsPSIjQ0ZBMTZCIi8+PHBvbHlnb24gcG9pbnRzPSI5NCw0MiA2MCw2MCA2MCw5NCA5NCw3NiIgZmlsbD0iI0RFQjQ3RSIvPjwvc3ZnPg=="};
+      const QUESTIONS = [{"id": "a01", "theme": "animals", "difficulty": 1, "kind": "name", "prompt": "꽃에서 달콤한 꿀을 모으는 곤충은?", "choices": [{"id": "bee", "label": "꿀벌", "icon": "bee"}, {"id": "snail", "label": "달팽이", "icon": "snail"}, {"id": "earthworm", "label": "지렁이", "icon": "earthworm"}, {"id": "frog", "label": "개구리", "icon": "frog"}], "answer": "bee", "explanation": "왜냐하면 꿀벌은 긴 입으로 꽃 속의 꿀을 빨아 모아 먹기 때문이에요. 그 덕분에 꽃가루도 옮겨져 열매가 잘 맺혀요."}, {"id": "a02", "theme": "animals", "difficulty": 1, "kind": "observe", "prompt": "그림처럼 알과 올챙이를 거쳐 자라는 동물은?", "choices": [{"id": "frog", "label": "개구리", "icon": "frog"}, {"id": "chick", "label": "병아리", "icon": "chick"}, {"id": "cat", "label": "고양이", "icon": "cat"}, {"id": "turtle", "label": "거북이", "icon": "turtle"}], "answer": "frog", "explanation": "왜냐하면 개구리는 물속에 알을 낳아 꼬리 달린 올챙이로 먼저 태어나기 때문이에요. 자라면서 다리가 생기고 꼬리가 줄어들어요.", "promptImg": "egg_to_frog"}, {"id": "a03", "theme": "animals", "difficulty": 1, "kind": "name", "prompt": "다리가 여덟 개이고 거미줄을 치는 동물은?", "choices": [{"id": "spider", "label": "거미", "icon": "spider"}, {"id": "ant", "label": "개미", "icon": "ant"}, {"id": "ladybug", "label": "무당벌레", "icon": "ladybug"}, {"id": "bee", "label": "꿀벌", "icon": "bee"}], "answer": "spider", "explanation": "왜냐하면 거미는 다리가 여덟 개이고 몸에서 실을 뽑아 그물을 만들기 때문이에요. 다리가 여섯 개인 곤충과는 다른 동물이에요."}, {"id": "a04", "theme": "animals", "difficulty": 1, "kind": "name", "prompt": "물속에 살며 아가미로 숨을 쉬는 동물은?", "choices": [{"id": "fish", "label": "물고기", "icon": "fish"}, {"id": "whale", "label": "고래", "icon": "whale"}, {"id": "duck", "label": "오리", "icon": "duck"}, {"id": "rabbit", "label": "토끼", "icon": "rabbit"}], "answer": "fish", "explanation": "왜냐하면 물고기는 물속에 녹아 있는 공기를 아가미로 들이마시기 때문이에요. 그래서 물 밖으로 나오면 숨쉬기 어려워요."}, {"id": "a05", "theme": "animals", "difficulty": 1, "kind": "name", "prompt": "등에 둥근 껍데기를 메고 다니는 동물은?", "choices": [{"id": "snail", "label": "달팽이", "icon": "snail"}, {"id": "earthworm", "label": "지렁이", "icon": "earthworm"}, {"id": "butterfly", "label": "나비", "icon": "butterfly"}, {"id": "grasshopper", "label": "메뚜기", "icon": "grasshopper"}], "answer": "snail", "explanation": "왜냐하면 달팽이는 말랑한 몸을 지켜 주는 단단한 껍데기를 등에 지고 살기 때문이에요. 위험할 때는 껍데기 속으로 쏙 숨어요."}, {"id": "a06", "theme": "animals", "difficulty": 2, "kind": "why", "prompt": "토끼가 귀를 길고 크게 뻗고 있는 까닭은?", "choices": [{"id": "hear", "label": "작은 소리 듣기", "icon": "ear"}, {"id": "swim", "label": "물속 헤엄치기", "icon": "fish"}, {"id": "fly", "label": "하늘 높이 날기", "icon": "wings"}, {"id": "hold", "label": "나뭇가지 잡기", "icon": "leaf"}], "answer": "hear", "explanation": "왜냐하면 큰 귀로 멀리서 다가오는 작은 소리도 빠르게 들을 수 있기 때문이에요. 더울 때는 귀로 열을 내보내 몸을 식혀 줘요."}, {"id": "a07", "theme": "animals", "difficulty": 2, "kind": "why", "prompt": "고래가 가끔 바다 위로 올라오는 까닭은?", "choices": [{"id": "breath", "label": "공기로 숨 쉬려고", "icon": "icon_oxygen"}, {"id": "warm", "label": "햇볕을 쬐려고", "icon": "sun"}, {"id": "sleep", "label": "잠을 자려고", "icon": "sleep_zzz"}, {"id": "rain", "label": "비를 맞으려고", "icon": "darkcloud"}], "answer": "breath", "explanation": "왜냐하면 고래는 물고기가 아니라 폐로 숨을 쉬는 포유류이기 때문이에요. 그래서 머리 위 숨구멍으로 공기를 들이마셔야 해요."}, {"id": "a08", "theme": "animals", "difficulty": 2, "kind": "why", "prompt": "북극곰의 털이 두껍고 하얗게 보이는 까닭은?", "choices": [{"id": "snow", "label": "추위 막고 숨기", "icon": "icon_warm"}, {"id": "swim", "label": "빠르게 날기", "icon": "icon_fast"}, {"id": "honey", "label": "꿀을 모으기", "icon": "icon_energy"}, {"id": "climb", "label": "나무 잘 오르기", "icon": "icon_grow"}], "answer": "snow", "explanation": "왜냐하면 두꺼운 털이 차가운 바람을 막아 주고 눈밭에서 잘 숨게 도와주기 때문이에요. 털이 햇빛을 반사해서 하얗게 보여요."}, {"id": "a09", "theme": "animals", "difficulty": 2, "kind": "why", "prompt": "오리가 물 위에서 잘 떠서 헤엄치는 까닭은?", "choices": [{"id": "webbed", "label": "물갈퀴와 가벼운 몸", "icon": "icon_feather"}, {"id": "shell", "label": "단단한 등딱지", "icon": "icon_shield"}, {"id": "heavy", "label": "무거운 발톱", "icon": "icon_heavy"}, {"id": "fur", "label": "길쭉한 수염", "icon": "icon_small"}], "answer": "webbed", "explanation": "왜냐하면 오리 발에 물갈퀴가 있어 물을 잘 밀어낼 수 있기 때문이에요. 깃털 사이에는 공기가 들어 있어 물에 둥둥 잘 떠요."}, {"id": "a10", "theme": "animals", "difficulty": 2, "kind": "why", "prompt": "개미들이 줄을 서서 먹이를 나르는 까닭은?", "choices": [{"id": "scent", "label": "냄새 길 따라가기", "icon": "nose"}, {"id": "sound", "label": "노래 소리 듣기", "icon": "icon_music"}, {"id": "color", "label": "무지개 색 보기", "icon": "rainbow"}, {"id": "cold", "label": "추위를 피하기", "icon": "icon_cold"}], "answer": "scent", "explanation": "왜냐하면 앞선 개미가 남긴 특별한 냄새를 더듬이로 따라가기 때문이에요. 덕분에 친구들도 먹이가 있는 곳을 쉽게 찾아요."}, {"id": "a11", "theme": "animals", "difficulty": 2, "kind": "observe", "prompt": "그림의 동물 다리를 세면 모두 몇 개인가요?", "choices": [{"id": "eight", "label": "8개 (거미)", "icon": "icon_question"}, {"id": "six", "label": "6개 (곤충)", "icon": "icon_question"}, {"id": "four", "label": "4개 (포유류)", "icon": "icon_question"}, {"id": "two", "label": "2개 (새)", "icon": "icon_question"}], "answer": "eight", "explanation": "왜냐하면 그림 속 동물은 양쪽에 다리가 네 개씩 달린 거미이기 때문이에요. 모두 합치면 여덟 개라서 곤충과 구별할 수 있어요.", "promptImg": "spider"}, {"id": "a12", "theme": "animals", "difficulty": 3, "kind": "why", "prompt": "카멜레온이 몸의 색깔을 바꾸는 까닭은?", "choices": [{"id": "hide", "label": "기분과 체온 알리기", "icon": "icon_warm"}, {"id": "grow", "label": "키를 크게 하려고", "icon": "icon_grow"}, {"id": "eat", "label": "물을 많이 마시려고", "icon": "icon_cold"}, {"id": "fly", "label": "날개를 펴려고", "icon": "icon_fast"}], "answer": "hide", "explanation": "왜냐하면 카멜레온은 기분이나 주변 온도에 따라 몸 색을 바꾸기 때문이에요. 상대에게 마음을 전하기도 해요."}, {"id": "a13", "theme": "animals", "difficulty": 3, "kind": "why", "prompt": "겨울잠을 자는 동물들이 가을에 많이 먹는 까닭은?", "choices": [{"id": "energy", "label": "힘을 모아 두려고", "icon": "icon_energy"}, {"id": "light", "label": "몸이 빛나게 하려고", "icon": "icon_light"}, {"id": "tall", "label": "다리가 길어지려고", "icon": "kangaroo"}, {"id": "sound", "label": "목소리 키우려고", "icon": "speaker"}], "answer": "energy", "explanation": "왜냐하면 겨울 동안 먹이를 먹지 않고 지낼 에너지를 몸속에 미리 저장해야 하기 때문이에요. 그래서 가을에 영양분을 듬뿍 쌓아요."}, {"id": "a14", "theme": "animals", "difficulty": 3, "kind": "why", "prompt": "사막의 선인장 잎이 가시처럼 뾰족한 까닭은?", "choices": [{"id": "water", "label": "물기를 지키려고", "icon": "icon_shield"}, {"id": "cold", "label": "눈을 모으려고", "icon": "icon_cold"}, {"id": "fly", "label": "바람에 날아가려고", "icon": "icon_fast"}, {"id": "shade", "label": "꽃을 숨기려고", "icon": "icon_hide"}], "answer": "water", "explanation": "왜냐하면 사막은 비가 적어서 잎으로 물기가 빠져나가는 걸 줄여야 하기 때문이에요. 대신 두꺼운 줄기에 물을 넉넉히 저장해요."}, {"id": "a15", "theme": "animals", "difficulty": 3, "kind": "why", "prompt": "메뚜기의 뒷다리가 앞다리보다 굵고 긴 까닭은?", "choices": [{"id": "jump", "label": "멀리 높이 뛰려고", "icon": "icon_fast"}, {"id": "dig", "label": "땅을 깊이 파려고", "icon": "icon_heavy"}, {"id": "swim", "label": "물속에서 살려고", "icon": "icon_cold"}, {"id": "sleep", "label": "잠을 잘 자려고", "icon": "icon_slow"}], "answer": "jump", "explanation": "왜냐하면 튼튼한 뒷다리를 용수철처럼 펴서 힘차게 뛰어오르기 때문이에요. 덕분에 위험할 때도 재빨리 멀리 도망갈 수 있어요."}, {"id": "s01", "theme": "space", "difficulty": 1, "kind": "name", "prompt": "낮에 하늘을 환하고 따뜻하게 비추는 것은?", "choices": [{"id": "sun", "label": "태양", "icon": "sun"}, {"id": "moon", "label": "초승달", "icon": "moon_crescent"}, {"id": "star", "label": "반짝별", "icon": "star"}, {"id": "rainbow", "label": "무지개", "icon": "rainbow"}], "answer": "sun", "explanation": "왜냐하면 태양은 스스로 뜨거운 빛과 열을 내는 커다란 별이기 때문이에요. 태양 덕분에 지구에 낮이 생기고 따뜻해져요."}, {"id": "s02", "theme": "space", "difficulty": 1, "kind": "name", "prompt": "비가 온 뒤 햇빛을 받아 뜨는 알록달록 아치는?", "choices": [{"id": "rainbow", "label": "무지개", "icon": "rainbow"}, {"id": "snowflake", "label": "눈송이", "icon": "snowflake"}, {"id": "darkcloud", "label": "먹구름", "icon": "darkcloud"}, {"id": "moon", "label": "초승달", "icon": "moon_crescent"}], "answer": "rainbow", "explanation": "왜냐하면 공기 속 작은 물방울에 햇빛이 지나가며 여러 색으로 나뉘기 때문이에요. 그래서 해를 등지고 보면 무지개가 잘 보여요."}, {"id": "s03", "theme": "space", "difficulty": 1, "kind": "name", "prompt": "우리가 발을 딛고 살아가는 파란 행성은?", "choices": [{"id": "earth", "label": "지구", "icon": "earth"}, {"id": "sun", "label": "태양", "icon": "sun"}, {"id": "moon", "label": "달", "icon": "moon_full"}, {"id": "star", "label": "별", "icon": "star"}], "answer": "earth", "explanation": "왜냐하면 지구는 넓은 바다와 초록 육지, 숨 쉴 공기를 모두 가지고 있기 때문이에요. 우주에서 보면 파란 구슬처럼 예쁘게 보여요."}, {"id": "s04", "theme": "space", "difficulty": 1, "kind": "name", "prompt": "온도가 아주 낮을 때 하늘에서 내리는 것은?", "choices": [{"id": "snowflake", "label": "눈송이", "icon": "snowflake"}, {"id": "rainbow", "label": "무지개", "icon": "rainbow"}, {"id": "sun", "label": "태양", "icon": "sun"}, {"id": "wind", "label": "바람", "icon": "wind"}], "answer": "snowflake", "explanation": "왜냐하면 하늘의 물방울이 차가운 공기를 만나 얼어붙어 결정이 되기 때문이에요. 가볍고 예쁜 모양의 눈송이가 되어 춤추듯 내려요."}, {"id": "s05", "theme": "space", "difficulty": 1, "kind": "observe", "prompt": "그림처럼 달이 점점 커져 둥글어지는 순서에서 ? 자리에 알맞은 모양은?", "choices": [{"id": "moon_full", "label": "보름달", "icon": "moon_full"}, {"id": "sun", "label": "태양", "icon": "sun"}, {"id": "star", "label": "별", "icon": "star"}, {"id": "cloud", "label": "구름", "icon": "cloud"}], "answer": "moon_full", "explanation": "왜냐하면 달은 날마다 태양빛을 받는 부분이 넓어지면서 초승달, 반달을 거쳐 둥근 보름달이 되기 때문이에요. 달은 둥글게 차오른 뒤 다시 조금씩 작아지는 모습을 되풀이해요.", "promptImg": "moon_seq"}, {"id": "s06", "theme": "space", "difficulty": 2, "kind": "why", "prompt": "지구에 낮과 밤이 번갈아 생기는 까닭은?", "choices": [{"id": "spin", "label": "지구가 스스로 돌기", "icon": "icon_spin"}, {"id": "cloud", "label": "구름이 해 가리기", "icon": "cloud"}, {"id": "wind", "label": "바람이 불어오기", "icon": "wind"}, {"id": "rain", "label": "비가 쏟아지기", "icon": "darkcloud"}], "answer": "spin", "explanation": "왜냐하면 지구가 팽이처럼 스스로 한 바퀴씩 돌기 때문이에요. 햇빛을 받는 쪽은 낮이 되고 반대쪽은 밤이 돼요."}, {"id": "s07", "theme": "space", "difficulty": 2, "kind": "why", "prompt": "달이 밤하늘에서 밝게 빛나 보이는 까닭은?", "choices": [{"id": "reflect", "label": "햇빛을 반사해서", "icon": "icon_light"}, {"id": "fire", "label": "달에 불이 붙어서", "icon": "icon_warm"}, {"id": "lamp", "label": "전구를 켜 두어서", "icon": "icon_energy"}, {"id": "snow", "label": "눈이 쌓여 있어서", "icon": "icon_cold"}], "answer": "reflect", "explanation": "왜냐하면 달은 스스로 빛을 내지 못하고 태양 빛을 거울처럼 튕겨 보내기 때문이에요. 그래서 밤하늘에서도 환하게 빛나 보여요."}, {"id": "s08", "theme": "space", "difficulty": 2, "kind": "why", "prompt": "구름에서 빗방울이 아래로 떨어지는 까닭은?", "choices": [{"id": "heavy", "label": "모여서 무거워져서", "icon": "icon_heavy"}, {"id": "warm", "label": "뜨겁게 데워져서", "icon": "icon_warm"}, {"id": "color", "label": "색깔이 변해서", "icon": "rainbow"}, {"id": "spin", "label": "둥글게 돌아서", "icon": "icon_spin"}], "answer": "heavy", "explanation": "왜냐하면 구름 속 작은 물방울들이 뭉쳐 커지고 무거워지면 떠 있을 수 없기 때문이에요. 그래서 무거워진 물방울이 비가 되어 내려요."}, {"id": "s09", "theme": "space", "difficulty": 2, "kind": "why", "prompt": "낮에는 하늘의 별들이 잘 보이지 않는 까닭은?", "choices": [{"id": "bright", "label": "햇빛이 너무 밝아서", "icon": "icon_light"}, {"id": "sleep", "label": "별이 잠들어서", "icon": "icon_slow"}, {"id": "hide", "label": "별이 집으로 가서", "icon": "icon_hide"}, {"id": "melt", "label": "별이 녹아 없어져", "icon": "icon_small"}], "answer": "bright", "explanation": "왜냐하면 별은 낮에도 하늘에 있지만 태양 빛이 훨씬 밝아서 가려지기 때문이에요. 해가 져서 어두워지면 별이 다시 반짝여요."}, {"id": "s10", "theme": "space", "difficulty": 2, "kind": "why", "prompt": "지구가 태양 둘레를 한 바퀴 도는 데 걸리는 시간은?", "choices": [{"id": "year", "label": "1년 (사계절)", "icon": "seasons"}, {"id": "day", "label": "하루 (낮과 밤)", "icon": "day_night"}, {"id": "hour", "label": "잠깐 (몇 분)", "icon": "clock"}, {"id": "rain", "label": "비가 올 때까지", "icon": "umbrella"}], "answer": "year", "explanation": "왜냐하면 지구가 태양 둘레를 천천히 한 바퀴 도는 기간이 바로 1년이기 때문이에요. 지구가 스스로 한 바퀴 도는 시간은 하루예요."}, {"id": "s11", "theme": "space", "difficulty": 2, "kind": "observe", "prompt": "그림처럼 해가 왼쪽에 있을 때 그림자가 생기는 까닭은?", "choices": [{"id": "straight", "label": "빛이 곧게 가다가 막혀", "icon": "icon_straight"}, {"id": "zig", "label": "빛이 구불구불 휘어", "icon": "icon_zig"}, {"id": "cold", "label": "땅이 차가워져서", "icon": "icon_cold"}, {"id": "magnet", "label": "자석이 당겨서", "icon": "magnet"}], "answer": "straight", "explanation": "왜냐하면 빛은 곧장 나아가는데 물체에 부딪히면 지나가지 못하기 때문이에요. 그래서 빛의 반대쪽에 어두운 그림자가 생겨요.", "promptImg": "shadow"}, {"id": "s12", "theme": "space", "difficulty": 3, "kind": "why", "prompt": "달의 모양이 날마다 조금씩 달라 보이는 까닭은?", "choices": [{"id": "pos", "label": "햇빛 받는 부분이 달라 보여서", "icon": "icon_light"}, {"id": "eat", "label": "달이 부서져서", "icon": "icon_block"}, {"id": "cloud", "label": "구름이 다 가려서", "icon": "icon_hide"}, {"id": "wind", "label": "바람이 불어서", "icon": "icon_fast"}], "answer": "pos", "explanation": "왜냐하면 달이 지구 둘레를 돌면서 햇빛을 받는 부분이 다르게 보이기 때문이에요. 달 자체의 둥근 모양은 늘 똑같아요."}, {"id": "s13", "theme": "space", "difficulty": 3, "kind": "why", "prompt": "우리나라에 봄·여름·가을·겨울 사계절이 생기는 까닭은?", "choices": [{"id": "tilt", "label": "기울어진 채 돌아서", "icon": "icon_spin"}, {"id": "stop", "label": "지구가 멈춰 서서", "icon": "icon_slow"}, {"id": "moon", "label": "달이 가까워져서", "icon": "icon_big"}, {"id": "rain", "label": "구름 색이 바뀌어", "icon": "icon_dark"}], "answer": "tilt", "explanation": "왜냐하면 지구가 살짝 기울어진 채 태양 둘레를 돌면서 받는 햇빛 양이 달라지기 때문이에요. 햇빛을 많이 받으면 여름이 돼요."}, {"id": "s14", "theme": "space", "difficulty": 3, "kind": "why", "prompt": "태양은 다른 밤하늘 별보다 왜 아주 크게 보일까요?", "choices": [{"id": "close", "label": "지구와 가까워서", "icon": "icon_big"}, {"id": "paint", "label": "하늘에 그려져서", "icon": "icon_light"}, {"id": "wind", "label": "부풀어 올라서", "icon": "icon_grow"}, {"id": "cold", "label": "얼음이 얼어서", "icon": "icon_cold"}], "answer": "close", "explanation": "왜냐하면 태양은 다른 별들보다 지구에 훨씬 가까이 있기 때문이에요. 멀리 있는 큰 별들은 작은 점처럼 보여요."}, {"id": "s15", "theme": "space", "difficulty": 3, "kind": "why", "prompt": "시원한 바람이 부는 까닭은 무엇일까요?", "choices": [{"id": "airmove", "label": "공기가 움직여서", "icon": "icon_fast"}, {"id": "tree", "label": "나무가 흔들려서", "icon": "icon_spin"}, {"id": "star", "label": "별이 떨어져서", "icon": "icon_heavy"}, {"id": "magnet", "label": "자석이 밀어서", "icon": "icon_push"}], "answer": "airmove", "explanation": "왜냐하면 따뜻하고 차가운 공기가 자리를 바꾸며 옆으로 움직이기 때문이에요. 이렇게 공기가 흐르는 현상이 바로 바람이에요."}, {"id": "b01", "theme": "body", "difficulty": 1, "kind": "name", "prompt": "우리 몸에서 여러 가지 소리를 듣는 곳은?", "choices": [{"id": "ear", "label": "귀", "icon": "ear"}, {"id": "eye", "label": "눈", "icon": "eye"}, {"id": "nose", "label": "코", "icon": "nose"}, {"id": "hand", "label": "손", "icon": "hand"}], "answer": "ear", "explanation": "왜냐하면 귀가 공기 속 소리의 떨림을 모아 머리까지 전해 주기 때문이에요. 그래서 귀는 늘 부드럽게 아껴 주어야 해요."}, {"id": "b02", "theme": "body", "difficulty": 1, "kind": "name", "prompt": "밥을 먹은 뒤 이를 깨끗하게 닦는 물건은?", "choices": [{"id": "toothbrush", "label": "칫솔", "icon": "toothbrush"}, {"id": "comb", "label": "빗", "icon": "comb"}, {"id": "soap", "label": "비누", "icon": "soap"}, {"id": "towel", "label": "수건", "icon": "towel"}], "answer": "toothbrush", "explanation": "왜냐하면 칫솔모가 이 사이에 낀 음식 찌꺼기를 꼼꼼히 빼 주기 때문이에요. 밥 먹은 뒤 양치하면 이가 튼튼해져요."}, {"id": "b03", "theme": "body", "difficulty": 1, "kind": "name", "prompt": "음식의 단맛과 신맛 같은 맛을 느끼는 곳은?", "choices": [{"id": "tongue", "label": "혀", "icon": "tongue"}, {"id": "ear", "label": "귀", "icon": "ear"}, {"id": "nose", "label": "코", "icon": "nose"}, {"id": "eye", "label": "눈", "icon": "eye"}], "answer": "tongue", "explanation": "왜냐하면 혀 표면에 맛을 느끼는 작은 감각들이 모여 있기 때문이에요. 코로 맡는 향기와 함께하면 맛이 더 잘 느껴져요."}, {"id": "b04", "theme": "body", "difficulty": 1, "kind": "why", "prompt": "외출하고 돌아오면 비누로 손을 씻는 까닭은?", "choices": [{"id": "germs", "label": "눈에 안 보이는 균 씻기", "icon": "icon_germs"}, {"id": "warm", "label": "손을 뜨겁게 하려고", "icon": "icon_warm"}, {"id": "big", "label": "손이 커지게 하려고", "icon": "icon_big"}, {"id": "dark", "label": "손 색깔 바꾸려고", "icon": "icon_dark"}], "answer": "germs", "explanation": "왜냐하면 비누 거품이 손에 묻은 먼지와 나쁜 균을 미끄럽게 씻어 내기 때문이에요. 손을 깨끗이 씻으면 건강을 지킬 수 있어요."}, {"id": "b05", "theme": "body", "difficulty": 1, "kind": "why", "prompt": "매일 밤 충분한 잠을 푹 자야 하는 까닭은?", "choices": [{"id": "grow", "label": "몸과 마음이 쑥쑥 회복", "icon": "bed"}, {"id": "cold", "label": "몸이 차가워지려고", "icon": "icon_cold"}, {"id": "noise", "label": "큰 소리를 내려고", "icon": "speaker"}, {"id": "magnet", "label": "자석이 되려고", "icon": "magnet"}], "answer": "grow", "explanation": "왜냐하면 자는 동안 지친 몸이 쉬고 머리가 오늘 배운 것을 정리하기 때문이에요. 푹 자고 일어나면 아침이 가볍고 기분도 좋아져요."}, {"id": "b06", "theme": "body", "difficulty": 2, "kind": "observe", "prompt": "그림처럼 숨을 들이쉴 때 공기를 채우는 기관은?", "choices": [{"id": "lungs", "label": "허파 (폐)", "icon": "lungs"}, {"id": "heart", "label": "심장", "icon": "heart"}, {"id": "stomach", "label": "위", "icon": "stomach"}, {"id": "bone", "label": "뼈", "icon": "bone"}], "answer": "lungs", "explanation": "왜냐하면 허파는 풍선처럼 부풀어 올라 코로 들어온 공기를 받아들이기 때문이에요. 몸에 필요한 공기를 챙기고 남은 공기는 내보내요.", "promptImg": "breath_chest"}, {"id": "b07", "theme": "body", "difficulty": 2, "kind": "observe", "prompt": "그림의 심장이 가슴에서 쉬지 않고 뛰는 까닭은?", "choices": [{"id": "blood", "label": "온몸에 피 보내기", "icon": "icon_blood"}, {"id": "chew", "label": "음식을 씹어 부수기", "icon": "tooth"}, {"id": "see", "label": "빛을 모아 보기", "icon": "eye"}, {"id": "hear", "label": "소리 떨림 듣기", "icon": "ear"}], "answer": "blood", "explanation": "왜냐하면 심장은 펌프처럼 움직여 온몸 구석구석으로 피를 보내 주기 때문이에요. 피가 돌면서 우리 몸이 따뜻하고 튼튼하게 움직여요.", "promptImg": "heart"}, {"id": "b08", "theme": "body", "difficulty": 2, "kind": "why", "prompt": "달리기를 하면 숨이 가빠지고 심장이 빨리 뛰는 까닭은?", "choices": [{"id": "oxygen", "label": "공기와 피가 더 필요해", "icon": "icon_oxygen"}, {"id": "sleep", "label": "졸음이 쏟아져서", "icon": "icon_slow"}, {"id": "cold", "label": "추워지기 시작해서", "icon": "icon_cold"}, {"id": "shrink", "label": "키가 줄어들어서", "icon": "icon_small"}], "answer": "oxygen", "explanation": "왜냐하면 열심히 움직이는 몸에 산소와 에너지를 빠르게 보내야 하기 때문이에요. 쉬면서 천천히 숨을 고르면 다시 차분해져요."}, {"id": "b09", "theme": "body", "difficulty": 2, "kind": "why", "prompt": "더운 날 땀이 송글송글 나는 까닭은?", "choices": [{"id": "cool", "label": "몸을 시원하게 식혀요", "icon": "icon_cold"}, {"id": "heavy", "label": "몸을 무겁게 하려고", "icon": "icon_heavy"}, {"id": "light", "label": "피부를 밝게 하려고", "icon": "icon_light"}, {"id": "grow", "label": "머리를 길게 하려고", "icon": "icon_grow"}], "answer": "cool", "explanation": "왜냐하면 피부에 나온 땀이 마르면서 몸의 열을 함께 가져가기 때문이에요. 땀을 흘린 뒤에는 시원한 물을 마셔 주는 게 좋아요."}, {"id": "b10", "theme": "body", "difficulty": 2, "kind": "why", "prompt": "눈을 깜빡이면 우리 눈에 어떤 좋은 점이 있을까요?", "choices": [{"id": "moist", "label": "촉촉하고 깨끗해요", "icon": "icon_shield"}, {"id": "loud", "label": "소리가 커져요", "icon": "icon_vibrate"}, {"id": "taste", "label": "맛을 잘 느껴요", "icon": "icon_warm"}, {"id": "cold", "label": "손이 시원해져요", "icon": "icon_cold"}], "answer": "moist", "explanation": "왜냐하면 눈꺼풀이 눈물막을 얇게 펴서 눈이 마르지 않게 지켜 주기 때문이에요. 작은 먼지가 들어오는 것도 막아 줘요."}, {"id": "b11", "theme": "body", "difficulty": 2, "kind": "why", "prompt": "밥을 꼭꼭 씹어서 삼키는 것이 좋은 까닭은?", "choices": [{"id": "digest", "label": "소화가 잘 되어요", "icon": "icon_energy"}, {"id": "spin", "label": "어지럼이 사라져요", "icon": "icon_spin"}, {"id": "cold", "label": "얼음이 생겨요", "icon": "icon_cold"}, {"id": "fly", "label": "몸이 가벼워져요", "icon": "icon_feather"}], "answer": "digest", "explanation": "왜냐하면 이로 음식을 잘게 부수고 침과 섞으면 위가 일하기 편하기 때문이에요. 천천히 씹으면 음식 맛도 훨씬 잘 느껴져요."}, {"id": "b12", "theme": "body", "difficulty": 3, "kind": "why", "prompt": "우유나 멸치를 골고루 먹으면 좋은 까닭은?", "choices": [{"id": "bone", "label": "뼈와 이가 튼튼해", "icon": "icon_shield"}, {"id": "dark", "label": "밤눈이 어두워져", "icon": "icon_dark"}, {"id": "fast", "label": "소리가 빨라져", "icon": "icon_fast"}, {"id": "magnet", "label": "자석이 잘 붙어", "icon": "icon_pull"}], "answer": "bone", "explanation": "왜냐하면 우유와 멸치에는 뼈와 이를 만드는 좋은 영양소가 많이 들어 있기 때문이에요. 여러 음식을 골고루 먹으면 몸이 건강하게 자라요."}, {"id": "b13", "theme": "body", "difficulty": 3, "kind": "why", "prompt": "추울 때 몸이 부들부들 떨리는 까닭은?", "choices": [{"id": "heat", "label": "열을 만들어 따뜻해", "icon": "icon_warm"}, {"id": "cool", "label": "더 시원해지려고", "icon": "icon_cold"}, {"id": "dance", "label": "신나게 춤추려고", "icon": "icon_music"}, {"id": "sleep", "label": "잠을 깨지 않으려고", "icon": "icon_slow"}], "answer": "heat", "explanation": "왜냐하면 근육을 빠르게 움직여 스스로 열을 만들어 내려 하기 때문이에요. 따뜻한 옷을 껴입으면 떨림이 금방 줄어들어요."}, {"id": "b14", "theme": "body", "difficulty": 3, "kind": "why", "prompt": "코가 꽉 막히면 음식 맛을 잘 못 느끼는 까닭은?", "choices": [{"id": "smell", "label": "냄새도 맛을 도와요", "icon": "icon_oxygen"}, {"id": "eye", "label": "눈이 잘 안 보여요", "icon": "icon_dark"}, {"id": "hand", "label": "손이 차가워요", "icon": "icon_cold"}, {"id": "bone", "label": "뼈가 무거워요", "icon": "icon_heavy"}], "answer": "smell", "explanation": "왜냐하면 우리가 느끼는 맛에는 혀의 맛뿐 아니라 코로 맡는 향기도 크게 들어가기 때문이에요. 그래서 코로 냄새를 못 맡으면 음식이 밍밍해요."}, {"id": "b15", "theme": "body", "difficulty": 3, "kind": "why", "prompt": "추운 겨울 입김이 하얗게 보이는 까닭은?", "choices": [{"id": "condense", "label": "수증기가 식어 작은 물방울", "icon": "icon_cold"}, {"id": "mouth_snow", "label": "입안의 눈이 밖으로 나와", "icon": "icon_big"}, {"id": "cold_fire", "label": "찬 공기가 불꽃으로 변해", "icon": "icon_warm"}, {"id": "voice_color", "label": "소리 떨림이 색을 띠어서", "icon": "icon_vibrate"}], "answer": "condense", "explanation": "왜냐하면 따뜻한 입김 속 수증기가 차가운 겨울 공기를 만나 식으면서 아주 작은 물방울로 변하기 때문이에요. 이 작은 물방울들이 빛을 반사해 하얀 안개처럼 보이는 거예요."}, {"id": "p01", "theme": "physics", "difficulty": 1, "kind": "name", "prompt": "자석에 찰싹 잘 붙는 물건은 무엇일까요?", "choices": [{"id": "paperclip", "label": "철 클립", "icon": "paperclip"}, {"id": "eraser", "label": "지우개", "icon": "eraser"}, {"id": "woodblock", "label": "나무블록", "icon": "woodblock"}, {"id": "papercup", "label": "종이컵", "icon": "papercup"}], "answer": "paperclip", "explanation": "왜냐하면 클립은 철로 만들어져서 자석의 끌어당기는 힘을 받기 때문이에요. 고무나 나무, 종이는 자석에 붙지 않아요."}, {"id": "p02", "theme": "physics", "difficulty": 1, "kind": "name", "prompt": "액체 물을 꽁꽁 얼리면 무엇이 될까요?", "choices": [{"id": "ice", "label": "얼음", "icon": "ice"}, {"id": "cloud", "label": "구름", "icon": "cloud"}, {"id": "wind", "label": "바람", "icon": "wind"}, {"id": "stone", "label": "돌멩이", "icon": "stone"}], "answer": "ice", "explanation": "왜냐하면 물이 아주 차가워지면 단단한 고체인 얼음으로 변하기 때문이에요. 다시 따뜻한 곳에 두면 물로 녹아요."}, {"id": "p03", "theme": "physics", "difficulty": 1, "kind": "why", "prompt": "물이 담긴 컵을 햇볕에 두면 물이 줄어드는 까닭은?", "choices": [{"id": "evap", "label": "보이지 않게 날아가", "icon": "icon_small"}, {"id": "sink", "label": "바닥으로 가라앉아", "icon": "icon_heavy"}, {"id": "magnet", "label": "자석이 빨아들여", "icon": "icon_pull"}, {"id": "dark", "label": "밤이 되어 사라져", "icon": "icon_dark"}], "answer": "evap", "explanation": "왜냐하면 물이 따뜻해지면 수증기로 변해 공기 중으로 흩어지기 때문이에요. 빨래가 햇볕에 잘 마르는 것도 같은 이유예요."}, {"id": "p04", "theme": "physics", "difficulty": 1, "kind": "name", "prompt": "두드렸을 때 둥둥 소리가 울려 나는 악기는?", "choices": [{"id": "drum", "label": "북", "icon": "drum"}, {"id": "mirror", "label": "거울", "icon": "mirror"}, {"id": "eraser", "label": "지우개", "icon": "eraser"}, {"id": "papercup", "label": "종이컵", "icon": "papercup"}], "answer": "drum", "explanation": "왜냐하면 북의 팽팽한 가죽을 치면 떨리면서 큰 소리가 나기 때문이에요. 모든 소리는 물체가 떨릴 때 만들어져요."}, {"id": "p05", "theme": "physics", "difficulty": 1, "kind": "observe", "prompt": "그림처럼 자석의 같은 극(N과 N)을 가까이 대면?", "choices": [{"id": "push", "label": "서로 밀어내요", "icon": "icon_push"}, {"id": "pull", "label": "찰싹 달라붙어요", "icon": "icon_pull"}, {"id": "melt", "label": "스르르 녹아요", "icon": "water_drop"}, {"id": "glow", "label": "환하게 빛나요", "icon": "icon_light"}], "answer": "push", "explanation": "왜냐하면 자석은 같은 극끼리 밀어내고 다른 극끼리 끌어당기는 성질이 있기 때문이에요. 그래서 N극과 N극은 멀어지려 해요.", "promptImg": "magnet_repel"}, {"id": "p06", "theme": "physics", "difficulty": 2, "kind": "why", "prompt": "기타 줄을 튕길 때 맑은 소리가 나는 까닭은?", "choices": [{"id": "vib", "label": "줄이 떨리기 때문", "icon": "icon_vibrate"}, {"id": "warm", "label": "줄이 뜨거워서", "icon": "icon_warm"}, {"id": "wet", "label": "줄이 젖어서", "icon": "water_drop"}, {"id": "magnet", "label": "자석에 붙어서", "icon": "magnet"}], "answer": "vib", "explanation": "왜냐하면 튕긴 줄이 빠르게 떨리면서 주변 공기를 흔들어 주기 때문이에요. 그 떨림이 우리 귀에 닿으면 소리로 들려요."}, {"id": "p07", "theme": "physics", "difficulty": 2, "kind": "observe", "prompt": "그림처럼 촛불을 유리컵으로 덮으면 곧 꺼지는 까닭은?", "choices": [{"id": "noair", "label": "산소가 없어져서", "icon": "icon_oxygen"}, {"id": "cold", "label": "유리가 차가워서", "icon": "icon_cold"}, {"id": "wind", "label": "바람이 불어서", "icon": "wind"}, {"id": "sound", "label": "소리가 커져서", "icon": "speaker"}], "answer": "noair", "explanation": "왜냐하면 불이 계속 타려면 공기 속 산소가 꼭 필요하기 때문이에요. 컵을 덮으면 산소가 다 쓰여서 불이 꺼져요.", "promptImg": "glass_cover"}, {"id": "p08", "theme": "physics", "difficulty": 2, "kind": "why", "prompt": "차가운 얼음물 컵 바깥에 물방울이 맺히는 까닭은?", "choices": [{"id": "cond", "label": "공기가 차게 식어서", "icon": "icon_cold"}, {"id": "leak", "label": "컵이 구멍 나서", "icon": "icon_small"}, {"id": "boil", "label": "물이 끓어 넘쳐서", "icon": "icon_warm"}, {"id": "magnet", "label": "자석이 당겨서", "icon": "icon_pull"}], "answer": "cond", "explanation": "왜냐하면 공기 속의 보이지 않는 수증기가 차가운 컵에 닿아 물방울로 변하기 때문이에요. 컵 속의 물이 새어 나온 건 아니에요."}, {"id": "p09", "theme": "physics", "difficulty": 2, "kind": "why", "prompt": "금속 동전은 가라앉고 나무블록은 물에 뜨는 까닭은?", "choices": [{"id": "dens", "label": "같은 크기 무게 차이", "icon": "icon_heavy"}, {"id": "color", "label": "색깔이 달라서", "icon": "icon_light"}, {"id": "shape", "label": "모양이 예뻐서", "icon": "icon_small"}, {"id": "sound", "label": "소리가 나서", "icon": "icon_music"}], "answer": "dens", "explanation": "왜냐하면 같은 크기일 때 물보다 가벼우면 뜨고 무거우면 가라앉기 때문이에요. 나무는 물보다 가벼워서 둥둥 잘 떠요."}, {"id": "p10", "theme": "physics", "difficulty": 2, "kind": "why", "prompt": "주전자의 물이 끓을 때 뽀글뽀글 거품이 나는 까닭은?", "choices": [{"id": "steam", "label": "물이 기체로 변해서", "icon": "icon_warm"}, {"id": "ice", "label": "얼음이 녹아서", "icon": "icon_cold"}, {"id": "soap", "label": "비누가 섞여서", "icon": "icon_spin"}, {"id": "wind", "label": "바람이 들어와서", "icon": "icon_fast"}], "answer": "steam", "explanation": "왜냐하면 물이 아주 뜨거워지면 물속에서도 기체인 수증기로 변하기 때문이에요. 그 수증기가 거품이 되어 위로 올라와요."}, {"id": "p11", "theme": "physics", "difficulty": 2, "kind": "why", "prompt": "종이컵 실 전화기를 팽팽히 당겨야 잘 들리는 까닭은?", "choices": [{"id": "tight", "label": "떨림이 잘 전해져서", "icon": "icon_vibrate"}, {"id": "warm", "label": "실이 따뜻해져서", "icon": "icon_warm"}, {"id": "big", "label": "컵이 커져서", "icon": "icon_big"}, {"id": "light", "label": "빛이 잘 반사돼서", "icon": "icon_light"}], "answer": "tight", "explanation": "왜냐하면 실이 팽팽해야 목소리의 떨림이 반대쪽 컵까지 잘 전해지기 때문이에요. 실이 축 늘어지면 떨림이 중간에 사라져요."}, {"id": "p12", "theme": "physics", "difficulty": 3, "kind": "why", "prompt": "나침반 바늘이 늘 비슷한 방향을 가리키는 까닭은?", "choices": [{"id": "earthm", "label": "지구가 큰 자석 같아", "icon": "icon_pull"}, {"id": "wind", "label": "바람이 밀어 줘서", "icon": "icon_fast"}, {"id": "sun", "label": "태양이 잡아당겨서", "icon": "icon_warm"}, {"id": "rain", "label": "비에 젖어서", "icon": "icon_cold"}], "answer": "earthm", "explanation": "왜냐하면 지구 자체가 커다란 자석 같은 성질을 가지고 있기 때문이에요. 그래서 나침반 바늘은 지구의 북쪽과 남쪽을 따라가요."}, {"id": "p13", "theme": "physics", "difficulty": 3, "kind": "why", "prompt": "물속에 쇠붙이를 놓아도 자석이 끌어당기는 까닭은?", "choices": [{"id": "pass", "label": "물이나 종이 통과해", "icon": "icon_pull"}, {"id": "wet", "label": "물이 자석을 키워", "icon": "icon_big"}, {"id": "cold", "label": "물이 차가워져서", "icon": "icon_cold"}, {"id": "light", "label": "빛이 물속에 비쳐", "icon": "icon_light"}], "answer": "pass", "explanation": "왜냐하면 자석의 힘은 물이나 종이, 플라스틱을 쉽게 지나가기 때문이에요. 그래서 얇은 컵 밖에서도 클립을 움직일 수 있어요."}, {"id": "p14", "theme": "physics", "difficulty": 3, "kind": "why", "prompt": "빈 페트병처럼 보여도 물속에 누르면 거품이 나는 까닭은?", "choices": [{"id": "air", "label": "공기가 들어 있어서", "icon": "icon_oxygen"}, {"id": "ice", "label": "얼음이 숨어 있어서", "icon": "icon_cold"}, {"id": "sand", "label": "모래가 들어 있어서", "icon": "icon_heavy"}, {"id": "heat", "label": "불이 뜨거워서", "icon": "icon_warm"}], "answer": "air", "explanation": "왜냐하면 눈에 보이지 않지만 병 안은 공기로 가득 차 있기 때문이에요. 물이 들어가면서 공기가 밀려나 거품으로 올라와요."}, {"id": "p15", "theme": "physics", "difficulty": 3, "kind": "why", "prompt": "뜨거운 국에 넣은 쇠 숟가락이 금방 뜨거워지는 까닭은?", "choices": [{"id": "heat", "label": "열이 잘 전해져서", "icon": "icon_warm"}, {"id": "magnet", "label": "자석 힘이 세져서", "icon": "icon_pull"}, {"id": "vib", "label": "소리가 커져서", "icon": "icon_vibrate"}, {"id": "grow", "label": "숟가락이 길어져서", "icon": "icon_grow"}], "answer": "heat", "explanation": "왜냐하면 금속은 나무나 플라스틱보다 열을 훨씬 빠르게 옮기기 때문이에요. 그래서 뜨거운 음식을 저을 때는 조심해야 해요."}];
+
+      // In-memory state only (no web storage used)
+      const state = {
+        currentView: "themes",
+        selectedThemeId: null,
+        isReviewMode: false,
+        roundQuestions: [],
+        reviewQueue: [],
+        qIndex: 0,
+        wrongAttempts: 0,
+        questionDone: false,
+        correctCount: 0,
+        firstTryCorrectCount: 0,
+        isMuted: false,
+        volume: 0.5,
+        audioUnlocked: false,
+        pageVisible: true
+      };
+
+      // Web Audio API synthesizer (no external audio files)
+      const AudioEngine = (function () {
+        let ctx = null;
+        let masterGain = null;
+        let bgmTimer = null;
+        let bgmStep = 0;
+        let bgmRunning = false;
+
+        const MELODY = [
+          523.25, 659.25, 587.33, 783.99,
+          659.25, 523.25, 440.00, 523.25,
+          392.00, 523.25, 587.33, 659.25,
+          587.33, 440.00, 523.25, 0
+        ];
+
+        function ensureContext() {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            ctx = new AudioCtx();
+            masterGain = ctx.createGain();
+            masterGain.gain.value = state.isMuted ? 0 : state.volume;
+            masterGain.connect(ctx.destination);
+          }
+          if (ctx.state === "suspended") {
+            ctx.resume().catch(function () {});
+          }
+          return ctx;
+        }
+
+        function updateGain() {
+          if (!masterGain || !ctx) return;
+          const target = state.isMuted ? 0 : state.volume;
+          masterGain.gain.setTargetAtTime(target, ctx.currentTime, 0.02);
+        }
+
+        function playTone(freq, startOffset, duration, type, peak) {
+          const audioCtx = ensureContext();
+          if (!audioCtx || !masterGain || freq <= 0) return;
+          const t0 = audioCtx.currentTime + startOffset;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "sine";
+          osc.frequency.setValueAtTime(freq, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(peak, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+          osc.connect(gain);
+          gain.connect(masterGain);
+          osc.start(t0);
+          osc.stop(t0 + duration + 0.02);
+        }
+
+        function scheduleBgmTick() {
+          if (!bgmRunning || state.isMuted || !state.pageVisible) return;
+          const note = MELODY[bgmStep % MELODY.length];
+          if (note > 0) {
+            playTone(note, 0, 0.42, "triangle", 0.075);
+          }
+          bgmStep = (bgmStep + 1) % MELODY.length;
+        }
+
+        function startBgm() {
+          if (!state.audioUnlocked || state.isMuted || !state.pageVisible) return;
+          if (bgmTimer !== null) return;
+          bgmRunning = true;
+          bgmTimer = window.setInterval(scheduleBgmTick, 460);
+        }
+
+        function pauseBgm() {
+          bgmRunning = false;
+          if (bgmTimer !== null) {
+            window.clearInterval(bgmTimer);
+            bgmTimer = null;
+          }
+        }
+
+        function unlock() {
+          if (state.audioUnlocked) return;
+          state.audioUnlocked = true;
+          ensureContext();
+          updateGain();
+          if (!state.isMuted && state.pageVisible) {
+            startBgm();
+          }
+        }
+
+        function playCorrect() {
+          playTone(523.25, 0.00, 0.22, "triangle", 0.26);
+          playTone(659.25, 0.09, 0.24, "triangle", 0.28);
+          playTone(783.99, 0.18, 0.36, "sine", 0.30);
+        }
+
+        function playWrong() {
+          playTone(349.23, 0.00, 0.18, "sine", 0.20);
+          playTone(311.13, 0.13, 0.24, "sine", 0.18);
+        }
+
+        function playFanfare() {
+          playTone(523.25, 0.00, 0.22, "triangle", 0.26);
+          playTone(659.25, 0.12, 0.22, "triangle", 0.26);
+          playTone(783.99, 0.24, 0.22, "triangle", 0.28);
+          playTone(1046.50, 0.38, 0.55, "triangle", 0.32);
+        }
+
+        return {
+          unlock,
+          updateGain,
+          startBgm,
+          pauseBgm,
+          playCorrect,
+          playWrong,
+          playFanfare
+        };
+      })();
+
+      // DOM refs
+      const viewThemes = document.getElementById("view-themes");
+      const viewQuiz = document.getElementById("view-quiz");
+      const viewResult = document.getElementById("view-result");
+      const themeGrid = document.getElementById("theme-grid");
+      const btnThemeAll = document.getElementById("btn-theme-all");
+      const btnBackThemes = document.getElementById("btn-back-themes");
+      const quizDiff = document.getElementById("quiz-diff");
+      const quizProgress = document.getElementById("quiz-progress");
+      const promptImgWrap = document.getElementById("prompt-img-wrap");
+      const promptImg = document.getElementById("prompt-img");
+      const questionText = document.getElementById("question-text");
+      const feedbackBar = document.getElementById("feedback-bar");
+      const choicesGrid = document.getElementById("choices-grid");
+      const quizActions = document.getElementById("quiz-actions");
+      const btnNext = document.getElementById("btn-next");
+      const resultTheme = document.getElementById("result-theme");
+      const starsRow = document.getElementById("stars-row");
+      const resultScore = document.getElementById("result-score");
+      const resultPraise = document.getElementById("result-praise");
+      const reviewStatus = document.getElementById("review-status");
+      const btnReview = document.getElementById("btn-review");
+      const btnRetry = document.getElementById("btn-retry");
+      const btnChangeTheme = document.getElementById("btn-change-theme");
+      const btnMute = document.getElementById("btn-mute");
+      const muteIcon = document.getElementById("mute-icon");
+      const muteLabel = document.getElementById("mute-label");
+      const volumeSlider = document.getElementById("volume-slider");
+      const sparkleLayer = document.getElementById("sparkle-layer");
+
+      // Fisher-Yates shuffle
+      function shuffleArray(items) {
+        const arr = items.slice();
+        for (let i = arr.length - 1; i > 0; i -= 1) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
+        }
+        return arr;
+      }
+
+      function showView(name) {
+        state.currentView = name;
+        viewThemes.classList.toggle("active", name === "themes");
+        viewQuiz.classList.toggle("active", name === "quiz");
+        viewResult.classList.toggle("active", name === "result");
+      }
+
+      function getTheme(id) {
+        if (id === "all") return ALL_THEME;
+        return THEMES.find(function (t) { return t.id === id; }) || THEMES[0];
+      }
+
+      function getDifficultyMeta(level) {
+        if (level === 1) return { text: "★ 쉬움", cls: "d1" };
+        if (level === 2) return { text: "★★ 보통", cls: "d2" };
+        return { text: "★★★ 도전", cls: "d3" };
+      }
+
+      function renderThemes() {
+        themeGrid.innerHTML = "";
+        THEMES.forEach(function (theme) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "theme-card";
+          btn.style.background = theme.bg;
+          btn.dataset.themeId = theme.id;
+
+          const img = document.createElement("img");
+          img.src = ASSETS[theme.iconKey];
+          img.alt = theme.title;
+
+          const title = document.createElement("div");
+          title.className = "theme-title";
+          title.textContent = theme.title;
+
+          btn.appendChild(img);
+          btn.appendChild(title);
+          btn.addEventListener("click", function () {
+            AudioEngine.unlock();
+            startRound(theme.id, false);
+          });
+          themeGrid.appendChild(btn);
+        });
+
+        btnThemeAll.innerHTML = "";
+        const allImg = document.createElement("img");
+        allImg.src = ASSETS[ALL_THEME.iconKey];
+        allImg.alt = ALL_THEME.title;
+        const textWrap = document.createElement("div");
+        textWrap.className = "theme-all-text";
+        const allTitle = document.createElement("div");
+        allTitle.className = "theme-all-title";
+        allTitle.textContent = ALL_THEME.title;
+        const allSub = document.createElement("div");
+        allSub.className = "theme-all-sub";
+        allSub.textContent = "4주제 60문제에서 10문제 무작위 출제!";
+        textWrap.appendChild(allTitle);
+        textWrap.appendChild(allSub);
+        btnThemeAll.appendChild(allImg);
+        btnThemeAll.appendChild(textWrap);
+      }
+
+      function startRound(themeId, isReview) {
+        state.selectedThemeId = themeId;
+        state.isReviewMode = Boolean(isReview);
+
+        if (isReview) {
+          state.roundQuestions = shuffleArray(state.reviewQueue);
+        } else {
+          const pool = themeId === "all"
+            ? QUESTIONS
+            : QUESTIONS.filter(function (q) { return q.theme === themeId; });
+          state.roundQuestions = shuffleArray(pool).slice(0, ROUND_SIZE);
+        }
+
+        state.reviewQueue = [];
+        state.qIndex = 0;
+        state.correctCount = 0;
+        state.firstTryCorrectCount = 0;
+        showView("quiz");
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        const q = state.roundQuestions[state.qIndex];
+        const total = state.roundQuestions.length;
+        state.wrongAttempts = 0;
+        state.questionDone = false;
+
+        viewQuiz.classList.remove("has-feedback");
+        const dm = getDifficultyMeta(q.difficulty);
+        quizDiff.textContent = dm.text;
+        quizDiff.className = "diff-pill " + dm.cls;
+        quizProgress.textContent = (state.isReviewMode ? "복습 " : "") + (state.qIndex + 1) + " / " + total;
+
+        if (q.promptImg && ASSETS[q.promptImg]) {
+          promptImg.src = ASSETS[q.promptImg];
+          promptImgWrap.hidden = false;
+        } else {
+          promptImg.removeAttribute("src");
+          promptImgWrap.hidden = true;
+        }
+
+        questionText.textContent = q.prompt;
+        feedbackBar.className = "feedback-bar";
+        feedbackBar.textContent = "알맞은 카드를 골라 보세요!";
+
+        btnNext.hidden = true;
+        quizActions.hidden = true;
+        btnNext.textContent = state.qIndex < total - 1 ? "다음 문제 →" : "결과 보기 →";
+
+        choicesGrid.innerHTML = "";
+        const shuffled = shuffleArray(q.choices);
+        shuffled.forEach(function (choice) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-card";
+          btn.dataset.choiceId = choice.id;
+
+          const img = document.createElement("img");
+          img.src = ASSETS[choice.icon];
+          img.alt = choice.label;
+
+          const label = document.createElement("div");
+          label.className = "choice-label";
+          label.textContent = choice.label;
+
+          btn.appendChild(img);
+          btn.appendChild(label);
+          btn.addEventListener("click", function () {
+            AudioEngine.unlock();
+            onSelectChoice(btn, choice.id, q);
+          });
+          choicesGrid.appendChild(btn);
+        });
+      }
+
+      function spawnSparkles(targetEl) {
+        const rect = targetEl.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const colors = ["#FFD966", "#FF9EAA", "#75C898", "#8CC5F5", "#B5A8F5"];
+
+        for (let i = 0; i < 12; i += 1) {
+          const dot = document.createElement("div");
+          dot.className = "sparkle-dot";
+          const angle = (Math.PI * 2 * i) / 12;
+          const dist = 48 + Math.random() * 44;
+          const tx = Math.cos(angle) * dist;
+          const ty = Math.sin(angle) * dist - 14;
+          dot.style.left = cx - 8 + "px";
+          dot.style.top = cy - 8 + "px";
+          dot.style.setProperty("--tx", tx.toFixed(1) + "px");
+          dot.style.setProperty("--ty", ty.toFixed(1) + "px");
+          dot.innerHTML =
+            '<svg viewBox="0 0 24 24" width="16" height="16">' +
+            '<polygon points="12,1 15,8.5 23,9.2 17,14.5 18.8,22.5 12,18.2 5.2,22.5 7,14.5 1,9.2 9,8.5" fill="' +
+            colors[i % colors.length] +
+            '"/></svg>';
+          sparkleLayer.appendChild(dot);
+          window.setTimeout(function () {
+            if (dot.parentNode) dot.parentNode.removeChild(dot);
+          }, 850);
+        }
+      }
+
+      function disableAllChoices(correctId) {
+        const cards = choicesGrid.querySelectorAll(".choice-card");
+        cards.forEach(function (card) {
+          card.disabled = true;
+          if (card.dataset.choiceId === correctId) {
+            card.classList.remove("is-wrong");
+            card.classList.add("is-correct");
+          } else if (!card.classList.contains("is-wrong")) {
+            card.classList.add("is-dimmed");
+          }
+        });
+      }
+
+      function addToReviewQueue(q) {
+        const exists = state.reviewQueue.some(function (item) { return item.id === q.id; });
+        if (!exists) state.reviewQueue.push(q);
+      }
+
+      function onSelectChoice(btn, choiceId, q) {
+        if (state.questionDone || btn.disabled) return;
+
+        if (choiceId === q.answer) {
+          state.questionDone = true;
+          state.correctCount += 1;
+          if (state.wrongAttempts === 0) state.firstTryCorrectCount += 1;
+          AudioEngine.playCorrect();
+          disableAllChoices(q.answer);
+          spawnSparkles(btn);
+          viewQuiz.classList.add("has-feedback");
+          feedbackBar.className = "feedback-bar correct";
+          feedbackBar.textContent = "정답이에요! " + q.explanation;
+          quizActions.hidden = false;
+          btnNext.hidden = false;
+        } else {
+          state.wrongAttempts += 1;
+          addToReviewQueue(q);
+          AudioEngine.playWrong();
+          btn.disabled = true;
+          btn.classList.add("is-wrong", "shake");
+
+          if (state.wrongAttempts === 1) {
+            feedbackBar.className = "feedback-bar retry";
+            feedbackBar.textContent = "아깝다! 다시 해 보자";
+          } else {
+            state.questionDone = true;
+            disableAllChoices(q.answer);
+            const ansObj = q.choices.find(function (c) { return c.id === q.answer; });
+            const ansLabel = ansObj ? ansObj.label : "";
+            viewQuiz.classList.add("has-feedback");
+            feedbackBar.className = "feedback-bar reveal";
+            feedbackBar.textContent = "정답은 " + ansLabel + "! " + q.explanation;
+            quizActions.hidden = false;
+            btnNext.hidden = false;
+          }
+        }
+      }
+
+      function createStarSvg(isLit, delayMs) {
+        const wrap = document.createElement("div");
+        wrap.className = "star-icon" + (isLit ? " lit" : "");
+        wrap.style.animationDelay = delayMs + "ms";
+        const fill = isLit ? "#FFD45A" : "#E8DFD3";
+        const stroke = isLit ? "#F0B838" : "#D6CABC";
+        wrap.innerHTML =
+          '<svg viewBox="0 0 64 64" width="100%" height="100%">' +
+          '<polygon points="32,6 39.5,22 57,24.2 44,36.5 47.2,54 32,45.4 16.8,54 20,36.5 7,24.2 24.5,22" fill="' +
+          fill +
+          '" stroke="' +
+          stroke +
+          '" stroke-width="3" stroke-linejoin="round"/></svg>';
+        return wrap;
+      }
+
+      function renderResult() {
+        const theme = getTheme(state.selectedThemeId);
+        const total = state.roundQuestions.length;
+        const score = state.firstTryCorrectCount;
+        const ratio = total > 0 ? score / total : 0;
+        const stars = ratio >= 0.8 ? 3 : ratio >= 0.5 ? 2 : 1;
+
+        resultTheme.textContent = (state.isReviewMode ? "복습 · " : "") + theme.title;
+        resultScore.textContent = total + "문제 중 " + score + "개 한 번에 정답!";
+        resultPraise.textContent = theme.praise[String(stars)] || theme.praise["2"];
+
+        const reviewCount = state.reviewQueue.length;
+        if (reviewCount > 0) {
+          btnReview.textContent = "다시 볼 문제 " + reviewCount + "개 풀기";
+          btnReview.hidden = false;
+          reviewStatus.hidden = true;
+        } else {
+          btnReview.hidden = true;
+          reviewStatus.hidden = false;
+        }
+
+        starsRow.innerHTML = "";
+        for (let i = 1; i <= 3; i += 1) {
+          starsRow.appendChild(createStarSvg(i <= stars, (i - 1) * 140));
+        }
+
+        showView("result");
+        AudioEngine.playFanfare();
+      }
+
+      function syncAudioUi() {
+        btnMute.setAttribute("aria-pressed", state.isMuted ? "true" : "false");
+        muteIcon.textContent = state.isMuted ? "✕" : "♪";
+        muteLabel.textContent = state.isMuted ? "음소거" : "소리 켜짐";
+        const effectiveVol = state.isMuted ? 0 : state.volume;
+        const pct = Math.round(effectiveVol * 100);
+        volumeSlider.value = String(state.volume);
+        volumeSlider.style.setProperty("--vol-pct", pct + "%");
+      }
+
+      // Events
+      btnThemeAll.addEventListener("click", function () {
+        AudioEngine.unlock();
+        startRound("all", false);
+      });
+
+      btnBackThemes.addEventListener("click", function () {
+        AudioEngine.unlock();
+        showView("themes");
+      });
+
+      btnNext.addEventListener("click", function () {
+        AudioEngine.unlock();
+        if (state.qIndex < state.roundQuestions.length - 1) {
+          state.qIndex += 1;
+          renderQuestion();
+        } else {
+          renderResult();
+        }
+      });
+
+      btnReview.addEventListener("click", function () {
+        AudioEngine.unlock();
+        if (state.reviewQueue.length > 0) {
+          startRound(state.selectedThemeId, true);
+        }
+      });
+
+      btnRetry.addEventListener("click", function () {
+        AudioEngine.unlock();
+        startRound(state.selectedThemeId, false);
+      });
+
+      btnChangeTheme.addEventListener("click", function () {
+        AudioEngine.unlock();
+        showView("themes");
+      });
+
+      btnMute.addEventListener("click", function () {
+        AudioEngine.unlock();
+        state.isMuted = !state.isMuted;
+        syncAudioUi();
+        AudioEngine.updateGain();
+        if (state.isMuted) {
+          AudioEngine.pauseBgm();
+        } else if (state.pageVisible) {
+          AudioEngine.startBgm();
+        }
+      });
+
+      volumeSlider.addEventListener("input", function () {
+        AudioEngine.unlock();
+        const val = Number(volumeSlider.value);
+        state.volume = Number.isFinite(val) ? Math.max(0, Math.min(1, val)) : 0.5;
+        if (state.volume === 0) {
+          state.isMuted = true;
+          AudioEngine.pauseBgm();
+        } else if (state.isMuted) {
+          state.isMuted = false;
+          if (state.pageVisible) AudioEngine.startBgm();
+        }
+        syncAudioUi();
+        AudioEngine.updateGain();
+      });
+
+      ["pointerdown", "touchstart", "click"].forEach(function (evName) {
+        document.addEventListener(evName, function onFirstGesture() {
+          AudioEngine.unlock();
+        }, { once: true, passive: true });
+      });
+
+      document.addEventListener("visibilitychange", function () {
+        state.pageVisible = !document.hidden;
+        if (document.hidden) {
+          AudioEngine.pauseBgm();
+        } else if (state.audioUnlocked && !state.isMuted) {
+          AudioEngine.startBgm();
+        }
+      });
+
+      // Initialize
+      syncAudioUi();
+      renderThemes();
+      showView("themes");
+    })();
+  </script>
+</body>
+</html>
