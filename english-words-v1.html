@@ -1,0 +1,2445 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
+<title>영어 단어 게임 v1 (3단계 117단어)</title>
+<style>
+  :root {
+    color-scheme: light only;
+    --bg: #fdf8f0;
+    --bg-warm: #f7efe2;
+    --card: #fffdf9;
+    --ink: #3c3633;
+    --ink-soft: #6e645e;
+    --border: #ede3d4;
+    --sage: #8bc39b;
+    --sage-deep: #5fa074;
+    --sage-soft: #e7f4ea;
+    --peach: #f6b69b;
+    --peach-soft: #fff0e9;
+    --sky: #9ecae8;
+    --sky-soft: #ebf5fc;
+    --lemon: #f7d97e;
+    --lemon-soft: #fff9e3;
+    --lavender: #c7b8ea;
+    --lavender-soft: #f2eefb;
+    --mint: #89c9b8;
+    --mint-soft: #e7f6f2;
+    --track-beige: #eadfcf;
+    --shadow: 0 8px 24px rgba(105, 86, 65, 0.08);
+    --shadow-sm: 0 4px 12px rgba(105, 86, 65, 0.07);
+    --radius: 24px;
+    --vol-pct: 50%;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    background: radial-gradient(circle at top right, #fff3e2 0%, var(--bg) 52%, #f1f7f0 100%);
+  }
+
+  .app {
+    width: 100%;
+    max-width: 520px;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: max(12px, env(safe-area-inset-top)) 16px max(12px, env(safe-area-inset-bottom)) 16px;
+    overflow: hidden;
+  }
+
+  /* 상단 소리 바 (모든 화면 고정) */
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 11px;
+    background: rgba(255, 253, 249, 0.94);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .home-btn {
+    border: none;
+    background: var(--bg-warm);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .home-btn:active { transform: scale(0.96); }
+
+  .progress-pill {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--sage-deep);
+    background: var(--sage-soft);
+    padding: 5px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .sound-controls {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex: 0 0 auto;
+  }
+
+  .mute-btn {
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 50%;
+    background: var(--sage-soft);
+    color: var(--sage-deep);
+    font-size: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .mute-btn.muted {
+    background: var(--bg-warm);
+    color: var(--ink-soft);
+  }
+
+  .vol-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 74px;
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--sage) 0%, var(--sage) var(--vol-pct), var(--track-beige) var(--vol-pct), var(--track-beige) 100%);
+    outline: none;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .vol-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2.5px solid var(--sage-deep);
+    box-shadow: 0 2px 6px rgba(95, 160, 116, 0.28);
+  }
+
+  .vol-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2.5px solid var(--sage-deep);
+    box-shadow: 0 2px 6px rgba(95, 160, 116, 0.28);
+  }
+
+  /* 화면 전환 */
+  .screen {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .screen.active { display: flex; }
+
+  /* 공통 히어로 */
+  .hero {
+    text-align: center;
+    padding: 6px 8px 12px;
+    flex: 0 0 auto;
+  }
+
+  .brand-badge {
+    display: inline-block;
+    background: var(--lemon-soft);
+    color: #8c6b17;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .hero-title {
+    margin: 0;
+    font-size: 27px;
+    font-weight: 900;
+    line-height: 1.25;
+    color: var(--ink);
+  }
+
+  .hero-sub {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  /* 단계 선택 카드 (과학 퀴즈 v2 학년 카드 스타일, 모두 활성) */
+  .level-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1 1 auto;
+    min-height: 0;
+    justify-content: center;
+    padding-bottom: 8px;
+  }
+
+  .level-card {
+    width: 100%;
+    border: 2.5px solid transparent;
+    border-radius: 26px;
+    padding: 20px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.14s ease;
+    touch-action: manipulation;
+    color: var(--ink);
+  }
+
+  .level-card:active { transform: scale(0.97); }
+  .level-card.lv1 { background: var(--sage-soft); border-color: #b7dec2; box-shadow: 0 5px 0 #b7dec2, var(--shadow); }
+  .level-card.lv2 { background: var(--sky-soft); border-color: #bad8ee; box-shadow: 0 5px 0 #bad8ee, var(--shadow); }
+  .level-card.lv3 { background: var(--lavender-soft); border-color: #cfc0ee; box-shadow: 0 5px 0 #cfc0ee, var(--shadow); }
+
+  .level-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .level-badge {
+    display: inline-block;
+    width: fit-content;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.8);
+    color: var(--ink);
+  }
+
+  .level-title {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .level-desc {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .level-arrow {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--ink-soft);
+  }
+
+  /* 주제 선택 화면 */
+  .sub-nav {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .back-btn {
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  .back-btn:active { transform: scale(0.96); }
+
+  .selected-lv-pill {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--sage-deep);
+    background: var(--sage-soft);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-content: center;
+    margin-bottom: 12px;
+  }
+
+  .theme-card {
+    border: 2px solid transparent;
+    border-radius: 22px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.14s ease;
+    touch-action: manipulation;
+    color: var(--ink);
+  }
+
+  .theme-card:active { transform: scale(0.96); }
+  .theme-card.animal { background: var(--peach-soft); border-color: #f4d3c3; }
+  .theme-card.food { background: var(--lemon-soft); border-color: #f1e1aa; }
+  .theme-card.body { background: var(--sky-soft); border-color: #c9e1f2; }
+  .theme-card.color { background: var(--lavender-soft); border-color: #ddd4f2; }
+  .theme-card.nature { background: var(--mint-soft); border-color: #bde2d8; grid-column: 1 / -1; flex-direction: row; gap: 14px; padding: 12px 16px; }
+
+  .theme-thumb {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+  }
+  .theme-thumb svg { width: 100%; height: 100%; }
+
+  .theme-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .theme-card.nature .theme-text { align-items: flex-start; }
+
+  .theme-name { font-size: 17px; font-weight: 800; }
+  .theme-count { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+
+  .mix-btn {
+    flex: 0 0 auto;
+    width: 100%;
+    border: none;
+    border-radius: 22px;
+    background: var(--sage);
+    color: #fff;
+    padding: 15px 16px;
+    font-size: 18px;
+    font-weight: 900;
+    box-shadow: 0 5px 0 var(--sage-deep), var(--shadow);
+    cursor: pointer;
+    touch-action: manipulation;
+    margin-bottom: 6px;
+  }
+  .mix-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--sage-deep); }
+
+  /* 문제 화면 */
+  .progress-track {
+    flex: 0 0 auto;
+    height: 10px;
+    background: var(--track-beige);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--sage) 0%, #6cb382 100%);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  .quiz-meta {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+  .theme-tag {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: var(--bg-warm);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+  .question-text { font-size: 15px; font-weight: 800; color: var(--ink); }
+
+  .picture-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .picture-wrap {
+    width: 100%;
+    height: 100%;
+    max-width: 240px;
+    max-height: 240px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .picture-wrap svg { width: 100%; height: 100%; display: block; }
+
+  .tts-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 2px solid #d5e8da;
+    background: var(--sage-soft);
+    color: var(--sage-deep);
+    font-size: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    touch-action: manipulation;
+  }
+  .tts-btn:active { transform: scale(0.92); }
+  .tts-btn.hidden { display: none !important; }
+
+  .sparkle-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .sparkle {
+    position: absolute;
+    font-size: 22px;
+    opacity: 0;
+    animation: popSparkle 0.9s ease-out forwards;
+  }
+  @keyframes popSparkle {
+    0% { transform: scale(0.4) translateY(10px); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: scale(1.2) translateY(-28px); opacity: 0; }
+  }
+
+  .feedback-box {
+    flex: 0 0 auto;
+    min-height: 60px;
+    border-radius: 18px;
+    padding: 9px 14px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--bg-warm);
+    border: 1.5px solid var(--border);
+  }
+  .feedback-box.correct { background: var(--sage-soft); border-color: #b7dec2; }
+  .feedback-box.retry { background: var(--peach-soft); border-color: #f4cbb8; }
+
+  .feedback-msg { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .feedback-main { font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .feedback-word { font-size: 21px; font-weight: 900; color: #2f6f46; cursor: pointer; }
+  .feedback-sub { font-size: 13px; font-weight: 700; color: #8c5a44; }
+
+  .next-btn {
+    flex: 0 0 auto;
+    border: none;
+    border-radius: 14px;
+    background: var(--sage-deep);
+    color: #fff;
+    padding: 10px 15px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+
+  .choices-grid {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+  .choice-btn {
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    background: var(--card);
+    color: var(--ink);
+    padding: 16px 8px;
+    font-size: 21px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #e5dac9;
+    touch-action: manipulation;
+    word-break: break-word;
+    line-height: 1.15;
+  }
+  .choice-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #e5dac9; }
+  .choice-btn.correct-pick { background: var(--sage); border-color: var(--sage-deep); color: #fff; box-shadow: 0 4px 0 var(--sage-deep); }
+  .choice-btn.wrong-pick { background: #fde7dc; border-color: #eab39a; color: #8f563f; box-shadow: 0 4px 0 #e6bfa9; }
+  .choice-btn:disabled { cursor: default; opacity: 0.92; }
+
+  /* 결과 화면 */
+  .result-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 28px;
+    box-shadow: var(--shadow);
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+  }
+  .stars-row { font-size: 40px; letter-spacing: 6px; margin-bottom: 6px; line-height: 1.1; }
+  .star-on { color: #f2bc42; }
+  .star-off { color: #e4dac9; }
+  .result-title { margin: 0; font-size: 23px; font-weight: 900; color: var(--ink); }
+  .result-score {
+    margin: 6px 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--sage-deep);
+    background: var(--sage-soft);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .review-section {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .review-header { flex: 0 0 auto; margin-bottom: 8px; }
+  .review-title { font-size: 14px; font-weight: 800; color: var(--ink); }
+  .review-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    overflow-y: auto;
+    align-content: flex-start;
+  }
+  .review-chip {
+    border: 1.5px solid #e6d8c4;
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 6px 11px;
+    font-size: 14px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .review-chip-ko { color: var(--ink-soft); font-weight: 700; font-size: 13px; }
+  .review-empty { font-size: 14px; font-weight: 700; color: var(--sage-deep); margin: auto; text-align: center; }
+
+  .result-actions {
+    width: 100%;
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding-bottom: 6px;
+  }
+  .result-actions .full-btn { grid-column: 1 / -1; }
+  .action-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 12px 10px;
+    font-size: 15.5px;
+    font-weight: 800;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .action-btn.primary { background: var(--sage); color: #fff; box-shadow: 0 4px 0 var(--sage-deep); }
+  .action-btn.review-btn { background: var(--peach); color: #5b3322; box-shadow: 0 4px 0 #d99173; }
+  .action-btn.secondary { background: var(--bg-warm); color: var(--ink); box-shadow: 0 4px 0 #dfd2bf; }
+  .action-btn:active { transform: translateY(2px); }
+  .hidden { display: none !important; }
+
+  /* 낮은 화면 축소 규칙 */
+  @media (max-height: 700px) {
+    .app { padding: max(8px, env(safe-area-inset-top)) 12px max(8px, env(safe-area-inset-bottom)) 12px; }
+    .topbar { padding: 6px 10px; margin-bottom: 8px; }
+    .hero { padding: 2px 6px 6px; }
+    .hero-title { font-size: 22px; }
+    .level-list { gap: 10px; }
+    .level-card { padding: 14px 16px; border-radius: 20px; }
+    .level-title { font-size: 19px; }
+    .theme-grid { gap: 7px; margin-bottom: 8px; }
+    .theme-card { padding: 8px 6px; }
+    .theme-card.nature { padding: 8px 14px; }
+    .theme-thumb { width: 44px; height: 44px; }
+    .theme-name { font-size: 15px; }
+    .mix-btn { padding: 11px 14px; font-size: 16px; }
+    .picture-stage { padding: 10px; margin-bottom: 8px; border-radius: 22px; }
+    .picture-wrap { max-width: 170px; max-height: 170px; }
+    .feedback-box { min-height: 48px; padding: 6px 11px; margin-bottom: 8px; }
+    .feedback-word { font-size: 18px; }
+    .choice-btn { padding: 12px 6px; font-size: 18px; border-radius: 16px; }
+    .choices-grid { gap: 8px; }
+    .result-card { padding: 12px; }
+    .stars-row { font-size: 32px; }
+    .result-title { font-size: 20px; }
+    .action-btn { padding: 10px 8px; font-size: 14.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button type="button" class="home-btn" id="btnHome">🏠 단계</button>
+      <span class="progress-pill" id="topProgress">117단어</span>
+    </div>
+    <div class="sound-controls">
+      <button type="button" class="mute-btn" id="btnMute" aria-label="음소거 전환">🔔</button>
+      <input type="range" class="vol-slider" id="volSlider" min="0" max="1" step="0.05" value="0.5" aria-label="음량 조절">
+    </div>
+  </header>
+
+  <!-- 1. 단계 선택 화면 -->
+  <section class="screen active" id="screenLevel">
+    <div class="hero">
+      <span class="brand-badge">영어 단어 게임 v1 · 117단어</span>
+      <h1 class="hero-title">단계를 골라 보세요!</h1>
+      <p class="hero-sub">각 단계는 5주제 39단어로 구성되어 있어요.</p>
+    </div>
+
+    <div class="level-list" id="levelList">
+      <button type="button" class="level-card lv1" data-level="1">
+        <div class="level-info">
+          <span class="level-badge">LEVEL 1 · 기초</span>
+          <span class="level-title">1단계 누리~초1</span>
+          <span class="level-desc">쉬운 첫 영어 단어 39개</span>
+        </div>
+        <span class="level-arrow">›</span>
+      </button>
+      <button type="button" class="level-card lv2" data-level="2">
+        <div class="level-info">
+          <span class="level-badge">LEVEL 2 · 기본</span>
+          <span class="level-title">2단계 초2~3</span>
+          <span class="level-desc">생활 속 영어 단어 39개</span>
+        </div>
+        <span class="level-arrow">›</span>
+      </button>
+      <button type="button" class="level-card lv3" data-level="3">
+        <div class="level-info">
+          <span class="level-badge">LEVEL 3 · 도전</span>
+          <span class="level-title">3단계 초4~5</span>
+          <span class="level-desc">조금 더 긴 영어 단어 39개</span>
+        </div>
+        <span class="level-arrow">›</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. 주제 선택 화면 -->
+  <section class="screen" id="screenTheme">
+    <div class="sub-nav">
+      <button type="button" class="back-btn" id="btnBackToLevel">← 단계 선택</button>
+      <span class="selected-lv-pill" id="selectedLevelLabel">1단계 누리~초1</span>
+    </div>
+
+    <div class="hero">
+      <h2 class="hero-title">주제를 골라요!</h2>
+      <p class="hero-sub">선택한 단계 안에서만 문제가 나와요.</p>
+    </div>
+
+    <div class="theme-grid" id="themeGrid">
+      <button type="button" class="theme-card animal" data-theme="동물">
+        <div class="theme-thumb" data-thumb="dog"></div>
+        <div class="theme-text">
+          <span class="theme-name">동물</span>
+          <span class="theme-count" data-count-theme="동물">9단어</span>
+        </div>
+      </button>
+      <button type="button" class="theme-card food" data-theme="음식">
+        <div class="theme-thumb" data-thumb="apple"></div>
+        <div class="theme-text">
+          <span class="theme-name">음식</span>
+          <span class="theme-count" data-count-theme="음식">9단어</span>
+        </div>
+      </button>
+      <button type="button" class="theme-card body" data-theme="몸">
+        <div class="theme-thumb" data-thumb="hand"></div>
+        <div class="theme-text">
+          <span class="theme-name">몸</span>
+          <span class="theme-count" data-count-theme="몸">9단어</span>
+        </div>
+      </button>
+      <button type="button" class="theme-card color" data-theme="색과모양">
+        <div class="theme-thumb" data-thumb="star"></div>
+        <div class="theme-text">
+          <span class="theme-name">색과모양</span>
+          <span class="theme-count" data-count-theme="색과모양">6단어</span>
+        </div>
+      </button>
+      <button type="button" class="theme-card nature" data-theme="자연">
+        <div class="theme-thumb" data-thumb="sun"></div>
+        <div class="theme-text">
+          <span class="theme-name">자연</span>
+          <span class="theme-count" data-count-theme="자연">6단어</span>
+        </div>
+      </button>
+    </div>
+
+    <button type="button" class="mix-btn" id="btnMix">🎲 전체 섞어 풀기 (10문제)</button>
+  </section>
+
+  <!-- 3. 문제 화면 -->
+  <section class="screen" id="screenQuiz">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div class="quiz-meta">
+      <span class="theme-tag" id="quizThemeTag">1단계 · 동물</span>
+      <span class="question-text">알맞은 영어 단어는?</span>
+    </div>
+
+    <div class="picture-stage">
+      <button type="button" class="tts-btn" id="btnSpeak" aria-label="영어 발음 듣기">🔊</button>
+      <div class="picture-wrap" id="pictureWrap"></div>
+      <div class="sparkle-layer" id="sparkleLayer"></div>
+    </div>
+
+    <div class="feedback-box" id="feedbackBox" aria-live="polite">
+      <div class="feedback-msg" id="feedbackMsg">
+        <span class="feedback-main">그림을 보고 골라 볼까요?</span>
+      </div>
+      <button type="button" class="next-btn hidden" id="btnNext">다음 ➜</button>
+    </div>
+
+    <div class="choices-grid" id="choicesGrid"></div>
+  </section>
+
+  <!-- 4. 결과 화면 -->
+  <section class="screen" id="screenResult">
+    <div class="result-card">
+      <div class="stars-row" id="starsRow" aria-label="별 점수"></div>
+      <h2 class="result-title" id="resultTitle">잘했어요!</h2>
+      <div class="result-score" id="resultScore">첫 시도에 10 / 10개 정답</div>
+
+      <div class="review-section">
+        <div class="review-header">
+          <span class="review-title" id="reviewTitle">다시 볼 단어</span>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="action-btn review-btn full-btn hidden" id="btnRetryWrong">다시 볼 단어 풀기</button>
+        <button type="button" class="action-btn primary" id="btnPlayAgain">다시 하기</button>
+        <button type="button" class="action-btn secondary" id="btnChangeTheme">주제 바꾸기</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const WORDS = [
+  { id: "dog", theme: "동물", level: 1, en: "dog", ko: "강아지", picture: "dog", distractors: ["cat", "bird", "fish"], difficulty: 1 },
+  { id: "cat", theme: "동물", level: 1, en: "cat", ko: "고양이", picture: "cat", distractors: ["dog", "rabbit", "bear"], difficulty: 1 },
+  { id: "rabbit", theme: "동물", level: 1, en: "rabbit", ko: "토끼", picture: "rabbit", distractors: ["dog", "bird", "bear"], difficulty: 1 },
+  { id: "bird", theme: "동물", level: 1, en: "bird", ko: "새", picture: "bird", distractors: ["cat", "fish", "rabbit"], difficulty: 1 },
+  { id: "fish", theme: "동물", level: 1, en: "fish", ko: "물고기", picture: "fish", distractors: ["bird", "dog", "bear"], difficulty: 1 },
+  { id: "bear", theme: "동물", level: 1, en: "bear", ko: "곰", picture: "bear", distractors: ["cat", "rabbit", "fish"], difficulty: 1 },
+  { id: "lion", theme: "동물", level: 1, en: "lion", ko: "사자", picture: "lion", distractors: ["cat", "bear", "dog"], difficulty: 1 },
+  { id: "cow", theme: "동물", level: 1, en: "cow", ko: "소", picture: "cow", distractors: ["cat", "bear", "rabbit"], difficulty: 1 },
+  { id: "frog", theme: "동물", level: 1, en: "frog", ko: "개구리", picture: "frog", distractors: ["fish", "bird", "rabbit"], difficulty: 1 },
+  { id: "apple", theme: "음식", level: 1, en: "apple", ko: "사과", picture: "apple", distractors: ["banana", "bread", "egg"], difficulty: 1 },
+  { id: "banana", theme: "음식", level: 1, en: "banana", ko: "바나나", picture: "banana", distractors: ["apple", "milk", "cookie"], difficulty: 1 },
+  { id: "milk", theme: "음식", level: 1, en: "milk", ko: "우유", picture: "milk", distractors: ["bread", "egg", "apple"], difficulty: 1 },
+  { id: "bread", theme: "음식", level: 1, en: "bread", ko: "빵", picture: "bread", distractors: ["cookie", "milk", "egg"], difficulty: 1 },
+  { id: "egg", theme: "음식", level: 1, en: "egg", ko: "달걀", picture: "egg", distractors: ["apple", "bread", "banana"], difficulty: 1 },
+  { id: "cookie", theme: "음식", level: 1, en: "cookie", ko: "쿠키", picture: "cookie", distractors: ["bread", "milk", "banana"], difficulty: 1 },
+  { id: "rice", theme: "음식", level: 1, en: "rice", ko: "밥", picture: "rice", distractors: ["bread", "egg", "cookie"], difficulty: 1 },
+  { id: "cake", theme: "음식", level: 1, en: "cake", ko: "케이크", picture: "cake", distractors: ["cookie", "bread", "apple"], difficulty: 1 },
+  { id: "juice", theme: "음식", level: 1, en: "juice", ko: "주스", picture: "juice", distractors: ["milk", "apple", "banana"], difficulty: 1 },
+  { id: "eye", theme: "몸", level: 1, en: "eye", ko: "눈", picture: "eye", distractors: ["ear", "nose", "mouth"], difficulty: 1 },
+  { id: "nose", theme: "몸", level: 1, en: "nose", ko: "코", picture: "nose", distractors: ["eye", "ear", "mouth"], difficulty: 1 },
+  { id: "mouth", theme: "몸", level: 1, en: "mouth", ko: "입", picture: "mouth", distractors: ["nose", "eye", "hand"], difficulty: 1 },
+  { id: "hand", theme: "몸", level: 1, en: "hand", ko: "손", picture: "hand", distractors: ["foot", "ear", "eye"], difficulty: 1 },
+  { id: "foot", theme: "몸", level: 1, en: "foot", ko: "발", picture: "foot", distractors: ["hand", "nose", "mouth"], difficulty: 1 },
+  { id: "ear", theme: "몸", level: 1, en: "ear", ko: "귀", picture: "ear", distractors: ["eye", "nose", "hand"], difficulty: 1 },
+  { id: "face", theme: "몸", level: 1, en: "face", ko: "얼굴", picture: "face", distractors: ["eye", "nose", "mouth"], difficulty: 1 },
+  { id: "tongue", theme: "몸", level: 1, en: "tongue", ko: "혀", picture: "tongue", distractors: ["mouth", "nose", "ear"], difficulty: 1 },
+  { id: "toe", theme: "몸", level: 1, en: "toe", ko: "발가락", picture: "toe", distractors: ["foot", "hand", "ear"], difficulty: 1 },
+  { id: "red", theme: "색과모양", level: 1, en: "red", ko: "빨강", picture: "red", distractors: ["blue", "yellow", "green"], difficulty: 1 },
+  { id: "blue", theme: "색과모양", level: 1, en: "blue", ko: "파랑", picture: "blue", distractors: ["red", "green", "yellow"], difficulty: 1 },
+  { id: "yellow", theme: "색과모양", level: 1, en: "yellow", ko: "노랑", picture: "yellow", distractors: ["red", "blue", "green"], difficulty: 1 },
+  { id: "green", theme: "색과모양", level: 1, en: "green", ko: "초록", picture: "green", distractors: ["red", "blue", "yellow"], difficulty: 1 },
+  { id: "circle", theme: "색과모양", level: 1, en: "circle", ko: "동그라미", picture: "circle", distractors: ["star", "heart", "square"], difficulty: 1 },
+  { id: "star", theme: "색과모양", level: 1, en: "star", ko: "별", picture: "star", distractors: ["circle", "heart", "square"], difficulty: 1 },
+  { id: "sun", theme: "자연", level: 1, en: "sun", ko: "해", picture: "sun", distractors: ["moon", "star", "cloud"], difficulty: 1 },
+  { id: "moon", theme: "자연", level: 1, en: "moon", ko: "달", picture: "moon", distractors: ["sun", "star", "cloud"], difficulty: 1 },
+  { id: "tree", theme: "자연", level: 1, en: "tree", ko: "나무", picture: "tree", distractors: ["flower", "cloud", "sun"], difficulty: 1 },
+  { id: "flower", theme: "자연", level: 1, en: "flower", ko: "꽃", picture: "flower", distractors: ["tree", "sun", "rain"], difficulty: 1 },
+  { id: "rain", theme: "자연", level: 1, en: "rain", ko: "비", picture: "rain", distractors: ["sun", "cloud", "moon"], difficulty: 1 },
+  { id: "cloud", theme: "자연", level: 1, en: "cloud", ko: "구름", picture: "cloud", distractors: ["sun", "rain", "moon"], difficulty: 1 },
+  { id: "elephant", theme: "동물", level: 2, en: "elephant", ko: "코끼리", picture: "elephant", distractors: ["horse", "pig", "monkey"], difficulty: 2 },
+  { id: "monkey", theme: "동물", level: 2, en: "monkey", ko: "원숭이", picture: "monkey", distractors: ["tiger", "duck", "elephant"], difficulty: 2 },
+  { id: "tiger", theme: "동물", level: 2, en: "tiger", ko: "호랑이", picture: "tiger", distractors: ["horse", "pig", "bear"], difficulty: 2 },
+  { id: "horse", theme: "동물", level: 2, en: "horse", ko: "말", picture: "horse", distractors: ["pig", "duck", "tiger"], difficulty: 2 },
+  { id: "pig", theme: "동물", level: 2, en: "pig", ko: "돼지", picture: "pig", distractors: ["duck", "horse", "monkey"], difficulty: 2 },
+  { id: "duck", theme: "동물", level: 2, en: "duck", ko: "오리", picture: "duck", distractors: ["bird", "pig", "fish"], difficulty: 2 },
+  { id: "sheep", theme: "동물", level: 2, en: "sheep", ko: "양", picture: "sheep", distractors: ["pig", "horse", "duck"], difficulty: 2 },
+  { id: "goat", theme: "동물", level: 2, en: "goat", ko: "염소", picture: "goat", distractors: ["sheep", "horse", "pig"], difficulty: 2 },
+  { id: "owl", theme: "동물", level: 2, en: "owl", ko: "부엉이", picture: "owl", distractors: ["bird", "duck", "monkey"], difficulty: 2 },
+  { id: "pizza", theme: "음식", level: 2, en: "pizza", ko: "피자", picture: "pizza", distractors: ["sandwich", "chicken", "cookie"], difficulty: 2 },
+  { id: "chicken", theme: "음식", level: 2, en: "chicken", ko: "치킨", picture: "chicken", distractors: ["pizza", "potato", "egg"], difficulty: 2 },
+  { id: "sandwich", theme: "음식", level: 2, en: "sandwich", ko: "샌드위치", picture: "sandwich", distractors: ["bread", "pizza", "chicken"], difficulty: 2 },
+  { id: "grape", theme: "음식", level: 2, en: "grape", ko: "포도", picture: "grape", distractors: ["apple", "banana", "tomato"], difficulty: 2 },
+  { id: "tomato", theme: "음식", level: 2, en: "tomato", ko: "토마토", picture: "tomato", distractors: ["apple", "potato", "grape"], difficulty: 2 },
+  { id: "potato", theme: "음식", level: 2, en: "potato", ko: "감자", picture: "potato", distractors: ["tomato", "bread", "egg"], difficulty: 2 },
+  { id: "carrot", theme: "음식", level: 2, en: "carrot", ko: "당근", picture: "carrot", distractors: ["potato", "tomato", "grape"], difficulty: 2 },
+  { id: "hamburger", theme: "음식", level: 2, en: "hamburger", ko: "햄버거", picture: "hamburger", distractors: ["pizza", "sandwich", "chicken"], difficulty: 2 },
+  { id: "candy", theme: "음식", level: 2, en: "candy", ko: "사탕", picture: "candy", distractors: ["cookie", "cake", "juice"], difficulty: 2 },
+  { id: "head", theme: "몸", level: 2, en: "head", ko: "머리", picture: "head", distractors: ["hand", "foot", "arm"], difficulty: 2 },
+  { id: "arm", theme: "몸", level: 2, en: "arm", ko: "팔", picture: "arm", distractors: ["leg", "head", "hand"], difficulty: 2 },
+  { id: "leg", theme: "몸", level: 2, en: "leg", ko: "다리", picture: "leg", distractors: ["arm", "foot", "hand"], difficulty: 2 },
+  { id: "finger", theme: "몸", level: 2, en: "finger", ko: "손가락", picture: "finger", distractors: ["hand", "foot", "nose"], difficulty: 2 },
+  { id: "hair", theme: "몸", level: 2, en: "hair", ko: "머리카락", picture: "hair", distractors: ["head", "ear", "eye"], difficulty: 2 },
+  { id: "tooth", theme: "몸", level: 2, en: "tooth", ko: "치아", picture: "tooth", distractors: ["mouth", "nose", "ear"], difficulty: 2 },
+  { id: "cheek", theme: "몸", level: 2, en: "cheek", ko: "볼", picture: "cheek", distractors: ["nose", "mouth", "ear"], difficulty: 2 },
+  { id: "chin", theme: "몸", level: 2, en: "chin", ko: "턱", picture: "chin", distractors: ["mouth", "nose", "cheek"], difficulty: 2 },
+  { id: "lip", theme: "몸", level: 2, en: "lip", ko: "입술", picture: "lip", distractors: ["mouth", "tooth", "nose"], difficulty: 2 },
+  { id: "pink", theme: "색과모양", level: 2, en: "pink", ko: "분홍", picture: "pink", distractors: ["red", "black", "white"], difficulty: 2 },
+  { id: "black", theme: "색과모양", level: 2, en: "black", ko: "검정", picture: "black", distractors: ["white", "brown", "blue"], difficulty: 2 },
+  { id: "white", theme: "색과모양", level: 2, en: "white", ko: "흰색", picture: "white", distractors: ["black", "pink", "yellow"], difficulty: 2 },
+  { id: "brown", theme: "색과모양", level: 2, en: "brown", ko: "갈색", picture: "brown", distractors: ["black", "red", "green"], difficulty: 2 },
+  { id: "square", theme: "색과모양", level: 2, en: "square", ko: "네모", picture: "square", distractors: ["circle", "star", "triangle"], difficulty: 2 },
+  { id: "triangle", theme: "색과모양", level: 2, en: "triangle", ko: "세모", picture: "triangle", distractors: ["circle", "square", "star"], difficulty: 2 },
+  { id: "snow", theme: "자연", level: 2, en: "snow", ko: "눈", picture: "snow", distractors: ["rain", "cloud", "wind"], difficulty: 2 },
+  { id: "wind", theme: "자연", level: 2, en: "wind", ko: "바람", picture: "wind", distractors: ["rain", "snow", "cloud"], difficulty: 2 },
+  { id: "mountain", theme: "자연", level: 2, en: "mountain", ko: "산", picture: "mountain", distractors: ["tree", "river", "leaf"], difficulty: 2 },
+  { id: "river", theme: "자연", level: 2, en: "river", ko: "강", picture: "river", distractors: ["mountain", "rain", "leaf"], difficulty: 2 },
+  { id: "rainbow", theme: "자연", level: 2, en: "rainbow", ko: "무지개", picture: "rainbow", distractors: ["cloud", "rain", "sun"], difficulty: 2 },
+  { id: "leaf", theme: "자연", level: 2, en: "leaf", ko: "나뭇잎", picture: "leaf", distractors: ["tree", "flower", "mountain"], difficulty: 2 },
+  { id: "giraffe", theme: "동물", level: 3, en: "giraffe", ko: "기린", picture: "giraffe", distractors: ["elephant", "horse", "tiger"], difficulty: 3 },
+  { id: "penguin", theme: "동물", level: 3, en: "penguin", ko: "펭귄", picture: "penguin", distractors: ["duck", "bird", "bear"], difficulty: 3 },
+  { id: "dolphin", theme: "동물", level: 3, en: "dolphin", ko: "돌고래", picture: "dolphin", distractors: ["fish", "turtle", "penguin"], difficulty: 3 },
+  { id: "butterfly", theme: "동물", level: 3, en: "butterfly", ko: "나비", picture: "butterfly", distractors: ["bird", "duck", "snake"], difficulty: 3 },
+  { id: "turtle", theme: "동물", level: 3, en: "turtle", ko: "거북이", picture: "turtle", distractors: ["snake", "fish", "dolphin"], difficulty: 3 },
+  { id: "snake", theme: "동물", level: 3, en: "snake", ko: "뱀", picture: "snake", distractors: ["turtle", "fish", "butterfly"], difficulty: 3 },
+  { id: "kangaroo", theme: "동물", level: 3, en: "kangaroo", ko: "캥거루", picture: "kangaroo", distractors: ["giraffe", "elephant", "horse"], difficulty: 3 },
+  { id: "octopus", theme: "동물", level: 3, en: "octopus", ko: "문어", picture: "octopus", distractors: ["fish", "dolphin", "turtle"], difficulty: 3 },
+  { id: "crocodile", theme: "동물", level: 3, en: "crocodile", ko: "악어", picture: "crocodile", distractors: ["snake", "turtle", "dolphin"], difficulty: 3 },
+  { id: "strawberry", theme: "음식", level: 3, en: "strawberry", ko: "딸기", picture: "strawberry", distractors: ["apple", "grape", "watermelon"], difficulty: 3 },
+  { id: "watermelon", theme: "음식", level: 3, en: "watermelon", ko: "수박", picture: "watermelon", distractors: ["strawberry", "apple", "grape"], difficulty: 3 },
+  { id: "cheese", theme: "음식", level: 3, en: "cheese", ko: "치즈", picture: "cheese", distractors: ["bread", "egg", "cookie"], difficulty: 3 },
+  { id: "noodle", theme: "음식", level: 3, en: "noodle", ko: "국수", picture: "noodle", distractors: ["soup", "salad", "pizza"], difficulty: 3 },
+  { id: "soup", theme: "음식", level: 3, en: "soup", ko: "수프", picture: "soup", distractors: ["noodle", "salad", "milk"], difficulty: 3 },
+  { id: "salad", theme: "음식", level: 3, en: "salad", ko: "샐러드", picture: "salad", distractors: ["soup", "noodle", "sandwich"], difficulty: 3 },
+  { id: "pancake", theme: "음식", level: 3, en: "pancake", ko: "팬케이크", picture: "pancake", distractors: ["bread", "cookie", "cake"], difficulty: 3 },
+  { id: "popcorn", theme: "음식", level: 3, en: "popcorn", ko: "팝콘", picture: "popcorn", distractors: ["cookie", "candy", "cheese"], difficulty: 3 },
+  { id: "sausage", theme: "음식", level: 3, en: "sausage", ko: "소시지", picture: "sausage", distractors: ["chicken", "cheese", "noodle"], difficulty: 3 },
+  { id: "shoulder", theme: "몸", level: 3, en: "shoulder", ko: "어깨", picture: "shoulder", distractors: ["knee", "elbow", "neck"], difficulty: 3 },
+  { id: "knee", theme: "몸", level: 3, en: "knee", ko: "무릎", picture: "knee", distractors: ["elbow", "foot", "leg"], difficulty: 3 },
+  { id: "elbow", theme: "몸", level: 3, en: "elbow", ko: "팔꿈치", picture: "elbow", distractors: ["knee", "shoulder", "arm"], difficulty: 3 },
+  { id: "stomach", theme: "몸", level: 3, en: "stomach", ko: "배", picture: "stomach", distractors: ["back", "neck", "head"], difficulty: 3 },
+  { id: "back", theme: "몸", level: 3, en: "back", ko: "등", picture: "back", distractors: ["stomach", "neck", "shoulder"], difficulty: 3 },
+  { id: "neck", theme: "몸", level: 3, en: "neck", ko: "목", picture: "neck", distractors: ["head", "shoulder", "back"], difficulty: 3 },
+  { id: "forehead", theme: "몸", level: 3, en: "forehead", ko: "이마", picture: "forehead", distractors: ["neck", "cheek", "chin"], difficulty: 3 },
+  { id: "wrist", theme: "몸", level: 3, en: "wrist", ko: "손목", picture: "wrist", distractors: ["elbow", "knee", "finger"], difficulty: 3 },
+  { id: "ankle", theme: "몸", level: 3, en: "ankle", ko: "발목", picture: "ankle", distractors: ["knee", "wrist", "foot"], difficulty: 3 },
+  { id: "purple", theme: "색과모양", level: 3, en: "purple", ko: "보라", picture: "purple", distractors: ["pink", "blue", "brown"], difficulty: 3 },
+  { id: "gray", theme: "색과모양", level: 3, en: "gray", ko: "회색", picture: "gray", distractors: ["black", "white", "brown"], difficulty: 3 },
+  { id: "heart", theme: "색과모양", level: 3, en: "heart", ko: "하트", picture: "heart", distractors: ["star", "circle", "diamond"], difficulty: 3 },
+  { id: "rectangle", theme: "색과모양", level: 3, en: "rectangle", ko: "직사각형", picture: "rectangle", distractors: ["square", "triangle", "oval"], difficulty: 3 },
+  { id: "diamond", theme: "색과모양", level: 3, en: "diamond", ko: "마름모", picture: "diamond", distractors: ["square", "heart", "star"], difficulty: 3 },
+  { id: "oval", theme: "색과모양", level: 3, en: "oval", ko: "타원", picture: "oval", distractors: ["circle", "rectangle", "heart"], difficulty: 3 },
+  { id: "forest", theme: "자연", level: 3, en: "forest", ko: "숲", picture: "forest", distractors: ["tree", "mountain", "river"], difficulty: 3 },
+  { id: "desert", theme: "자연", level: 3, en: "desert", ko: "사막", picture: "desert", distractors: ["mountain", "forest", "island"], difficulty: 3 },
+  { id: "volcano", theme: "자연", level: 3, en: "volcano", ko: "화산", picture: "volcano", distractors: ["mountain", "island", "desert"], difficulty: 3 },
+  { id: "island", theme: "자연", level: 3, en: "island", ko: "섬", picture: "island", distractors: ["mountain", "volcano", "river"], difficulty: 3 },
+  { id: "waterfall", theme: "자연", level: 3, en: "waterfall", ko: "폭포", picture: "waterfall", distractors: ["river", "rain", "mountain"], difficulty: 3 },
+  { id: "lightning", theme: "자연", level: 3, en: "lightning", ko: "번개", picture: "lightning", distractors: ["rain", "wind", "cloud"], difficulty: 3 }
+];
+
+const LEVEL_LABELS = {
+  1: "1단계 누리~초1",
+  2: "2단계 초2~3",
+  3: "3단계 초4~5"
+};
+
+// 오리지널 파스텔 평면 SVG 117장 (v0 24장 재사용 + 새 93장 추가, 글자/숫자 없음)
+const PICTURES = {
+  dog: `<svg viewBox="0 0 180 180" role="img" aria-label="강아지 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff2e4"/>
+    <ellipse cx="44" cy="84" rx="22" ry="38" transform="rotate(14 44 84)" fill="#c9956b"/>
+    <ellipse cx="136" cy="84" rx="22" ry="38" transform="rotate(-14 136 84)" fill="#c9956b"/>
+    <circle cx="90" cy="96" r="46" fill="#ecc498"/>
+    <ellipse cx="90" cy="112" rx="26" ry="20" fill="#fbf0e1"/>
+    <circle cx="71" cy="88" r="6" fill="#4e3d32"/>
+    <circle cx="109" cy="88" r="6" fill="#4e3d32"/>
+    <circle cx="73" cy="86" r="2" fill="#ffffff"/>
+    <circle cx="111" cy="86" r="2" fill="#ffffff"/>
+    <ellipse cx="62" cy="102" rx="8" ry="5" fill="#f3b6aa" opacity="0.7"/>
+    <ellipse cx="118" cy="102" rx="8" ry="5" fill="#f3b6aa" opacity="0.7"/>
+    <ellipse cx="90" cy="104" rx="9" ry="6.5" fill="#5b4638"/>
+    <path d="M80 116 Q90 125 100 116" fill="none" stroke="#5b4638" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M86 121 Q90 132 94 121" fill="#f29b9b"/>
+  </svg>`,
+  cat: `<svg viewBox="0 0 180 180" role="img" aria-label="고양이 그림">
+    <circle cx="90" cy="90" r="82" fill="#fceee6"/>
+    <path d="M46 84 L54 36 L82 62 Z" fill="#f2b88b"/>
+    <path d="M134 84 L126 36 L98 62 Z" fill="#f2b88b"/>
+    <path d="M54 74 L59 48 L75 63 Z" fill="#f6cdc2"/>
+    <path d="M126 74 L121 48 L105 63 Z" fill="#f6cdc2"/>
+    <circle cx="90" cy="98" r="46" fill="#f7cfb0"/>
+    <ellipse cx="90" cy="112" rx="22" ry="15" fill="#fff5ea"/>
+    <circle cx="71" cy="92" r="5.8" fill="#4f3e34"/>
+    <circle cx="109" cy="92" r="5.8" fill="#4f3e34"/>
+    <circle cx="73" cy="90" r="2" fill="#ffffff"/>
+    <circle cx="111" cy="90" r="2" fill="#ffffff"/>
+    <path d="M84 104 L96 104 L90 111 Z" fill="#e89494"/>
+    <path d="M90 111 Q83 118 78 114 M90 111 Q97 118 102 114" fill="none" stroke="#5c473b" stroke-width="2.8" stroke-linecap="round"/>
+    <path d="M58 101 L38 97 M58 108 L38 110 M122 101 L142 97 M122 108 L142 110" fill="none" stroke="#c89e82" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`,
+  rabbit: `<svg viewBox="0 0 180 180" role="img" aria-label="토끼 그림">
+    <circle cx="90" cy="90" r="82" fill="#f2f4fb"/>
+    <ellipse cx="67" cy="52" rx="15" ry="38" transform="rotate(-10 67 52)" fill="#f7f4f0"/>
+    <ellipse cx="113" cy="52" rx="15" ry="38" transform="rotate(10 113 52)" fill="#f7f4f0"/>
+    <ellipse cx="67" cy="54" rx="8" ry="26" transform="rotate(-10 67 54)" fill="#f5c9cc"/>
+    <ellipse cx="113" cy="54" rx="8" ry="26" transform="rotate(10 113 54)" fill="#f5c9cc"/>
+    <ellipse cx="90" cy="108" rx="46" ry="40" fill="#fbf9f6"/>
+    <circle cx="72" cy="102" r="5.5" fill="#4f4644"/>
+    <circle cx="108" cy="102" r="5.5" fill="#4f4644"/>
+    <circle cx="74" cy="100" r="2" fill="#ffffff"/>
+    <circle cx="110" cy="100" r="2" fill="#ffffff"/>
+    <ellipse cx="59" cy="114" rx="9" ry="6" fill="#f7c4c6" opacity="0.75"/>
+    <ellipse cx="121" cy="114" rx="9" ry="6" fill="#f7c4c6" opacity="0.75"/>
+    <ellipse cx="90" cy="112" rx="6" ry="4.5" fill="#eba1a7"/>
+    <path d="M90 116 Q84 124 79 120 M90 116 Q96 124 101 120" fill="none" stroke="#6d5d5a" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`,
+  bird: `<svg viewBox="0 0 180 180" role="img" aria-label="새 그림">
+    <circle cx="90" cy="90" r="82" fill="#e8f6fb"/>
+    <rect x="74" y="130" width="6" height="18" rx="3" fill="#e9b26b"/>
+    <rect x="98" y="130" width="6" height="18" rx="3" fill="#e9b26b"/>
+    <path d="M126 106 L154 90 L148 118 Z" fill="#6aaed6"/>
+    <ellipse cx="88" cy="96" rx="46" ry="38" fill="#89c7e8"/>
+    <ellipse cx="78" cy="106" rx="28" ry="22" fill="#d8effa"/>
+    <path d="M46 82 L26 88 L46 96 Z" fill="#f5c063"/>
+    <ellipse cx="102" cy="96" rx="22" ry="15" transform="rotate(-12 102 96)" fill="#6daed6"/>
+    <circle cx="62" cy="80" r="5.5" fill="#3a454d"/>
+    <circle cx="63.5" cy="78.5" r="2" fill="#ffffff"/>
+    <ellipse cx="74" cy="91" rx="7" ry="4.5" fill="#f6bab4" opacity="0.65"/>
+  </svg>`,
+  fish: `<svg viewBox="0 0 180 180" role="img" aria-label="물고기 그림">
+    <circle cx="90" cy="90" r="82" fill="#e5f5f8"/>
+    <circle cx="136" cy="48" r="7" fill="#bce6ee"/>
+    <circle cx="122" cy="34" r="4.5" fill="#d4f0f5"/>
+    <path d="M122 92 L156 64 L150 120 Z" fill="#f49d8c"/>
+    <path d="M74 60 Q92 40 106 64 Z" fill="#f49d8c"/>
+    <path d="M78 122 Q94 138 106 118 Z" fill="#f49d8c"/>
+    <ellipse cx="82" cy="92" rx="48" ry="32" fill="#f7b39f"/>
+    <path d="M92 64 Q102 92 92 120" fill="none" stroke="#fce0d4" stroke-width="6" stroke-linecap="round" opacity="0.8"/>
+    <path d="M108 68 Q116 92 108 116" fill="none" stroke="#fce0d4" stroke-width="5" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="52" cy="84" r="6" fill="#463a37"/>
+    <circle cx="54" cy="82" r="2.2" fill="#ffffff"/>
+    <path d="M36 96 Q43 102 50 97" fill="none" stroke="#8a5547" stroke-width="2.6" stroke-linecap="round"/>
+  </svg>`,
+  bear: `<svg viewBox="0 0 180 180" role="img" aria-label="곰 그림">
+    <circle cx="90" cy="90" r="82" fill="#f3eee6"/>
+    <circle cx="54" cy="58" r="20" fill="#ba8e6b"/>
+    <circle cx="126" cy="58" r="20" fill="#ba8e6b"/>
+    <circle cx="54" cy="58" r="10" fill="#dfb999"/>
+    <circle cx="126" cy="58" r="10" fill="#dfb999"/>
+    <ellipse cx="90" cy="100" rx="50" ry="44" fill="#c99c78"/>
+    <ellipse cx="90" cy="112" rx="24" ry="18" fill="#ebd0b5"/>
+    <circle cx="70" cy="90" r="5.8" fill="#453328"/>
+    <circle cx="110" cy="90" r="5.8" fill="#453328"/>
+    <circle cx="72" cy="88" r="2" fill="#ffffff"/>
+    <circle cx="112" cy="88" r="2" fill="#ffffff"/>
+    <ellipse cx="90" cy="105" rx="9" ry="6.5" fill="#4e382b"/>
+    <path d="M81 116 Q90 123 99 116" fill="none" stroke="#4e382b" stroke-width="2.8" stroke-linecap="round"/>
+    <ellipse cx="58" cy="105" rx="8" ry="5" fill="#e9a99d" opacity="0.55"/>
+    <ellipse cx="122" cy="105" rx="8" ry="5" fill="#e9a99d" opacity="0.55"/>
+  </svg>`,
+  lion: `<svg viewBox="0 0 180 180" role="img" aria-label="사자 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff4e3"/>
+    <circle cx="90" cy="92" r="56" fill="#d9944e"/>
+    <circle cx="56" cy="58" r="14" fill="#d9944e"/>
+    <circle cx="124" cy="58" r="14" fill="#d9944e"/>
+    <circle cx="90" cy="96" r="38" fill="#f5cf8d"/>
+    <ellipse cx="90" cy="108" rx="18" ry="13" fill="#fff2d6"/>
+    <circle cx="74" cy="88" r="5" fill="#4f3c2e"/>
+    <circle cx="106" cy="88" r="5" fill="#4f3c2e"/>
+    <path d="M84 100 L96 100 L90 107 Z" fill="#6b4532"/>
+    <path d="M82 113 Q90 120 98 113" fill="none" stroke="#6b4532" stroke-width="2.8" stroke-linecap="round"/>
+  </svg>`,
+  cow: `<svg viewBox="0 0 180 180" role="img" aria-label="소 그림">
+    <circle cx="90" cy="90" r="82" fill="#f0f5ef"/>
+    <ellipse cx="44" cy="76" rx="18" ry="10" transform="rotate(-20 44 76)" fill="#dfd6cc"/>
+    <ellipse cx="136" cy="76" rx="18" ry="10" transform="rotate(20 136 76)" fill="#dfd6cc"/>
+    <path d="M62 56 Q56 38 68 46 Z" fill="#e6cfa8"/>
+    <path d="M118 56 Q124 38 112 46 Z" fill="#e6cfa8"/>
+    <ellipse cx="90" cy="98" rx="44" ry="42" fill="#ffffff"/>
+    <path d="M56 76 Q74 68 78 90 Q60 100 50 86 Z" fill="#5e544d"/>
+    <ellipse cx="90" cy="116" rx="30" ry="18" fill="#f4c5c5"/>
+    <circle cx="78" cy="116" r="4" fill="#9c6c6c"/>
+    <circle cx="102" cy="116" r="4" fill="#9c6c6c"/>
+    <circle cx="72" cy="88" r="5.5" fill="#463e39"/>
+    <circle cx="108" cy="88" r="5.5" fill="#463e39"/>
+  </svg>`,
+  frog: `<svg viewBox="0 0 180 180" role="img" aria-label="개구리 그림">
+    <circle cx="90" cy="90" r="82" fill="#ebf7ee"/>
+    <circle cx="62" cy="64" r="18" fill="#7ec989"/>
+    <circle cx="118" cy="64" r="18" fill="#7ec989"/>
+    <circle cx="62" cy="62" r="9" fill="#ffffff"/>
+    <circle cx="118" cy="62" r="9" fill="#ffffff"/>
+    <circle cx="62" cy="62" r="4.8" fill="#3a443c"/>
+    <circle cx="118" cy="62" r="4.8" fill="#3a443c"/>
+    <ellipse cx="90" cy="106" rx="50" ry="38" fill="#7ec989"/>
+    <ellipse cx="90" cy="118" rx="34" ry="20" fill="#dff4e0"/>
+    <ellipse cx="52" cy="104" rx="8" ry="5" fill="#f4a9a9" opacity="0.65"/>
+    <ellipse cx="128" cy="104" rx="8" ry="5" fill="#f4a9a9" opacity="0.65"/>
+    <path d="M68 106 Q90 120 112 106" fill="none" stroke="#456e4b" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>`,
+  apple: `<svg viewBox="0 0 180 180" role="img" aria-label="사과 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff0ee"/>
+    <rect x="86" y="34" width="8" height="24" rx="4" fill="#9a7256"/>
+    <path d="M93 48 Q116 30 128 46 Q112 62 93 52 Z" fill="#8cc996"/>
+    <circle cx="72" cy="98" r="38" fill="#f07e7e"/>
+    <circle cx="108" cy="98" r="38" fill="#f07e7e"/>
+    <ellipse cx="90" cy="104" rx="34" ry="38" fill="#f07e7e"/>
+    <ellipse cx="66" cy="86" rx="9" ry="18" transform="rotate(18 66 86)" fill="#f8a8a8" opacity="0.7"/>
+  </svg>`,
+  banana: `<svg viewBox="0 0 180 180" role="img" aria-label="바나나 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff8df"/>
+    <path d="M118 36 Q142 96 74 138 Q48 144 40 132 Q88 112 104 42 Z" fill="#f7d560"/>
+    <path d="M114 40 Q132 94 72 132 Q58 136 52 128 Q94 108 106 44 Z" fill="#fae287"/>
+    <rect x="108" y="30" width="12" height="12" rx="4" transform="rotate(18 114 36)" fill="#a88856"/>
+    <circle cx="42" cy="133" r="5" fill="#b4945e"/>
+  </svg>`,
+  milk: `<svg viewBox="0 0 180 180" role="img" aria-label="우유 그림">
+    <circle cx="90" cy="90" r="82" fill="#edf6fc"/>
+    <rect x="54" y="64" width="72" height="82" rx="14" fill="#ffffff"/>
+    <rect x="54" y="96" width="72" height="50" rx="12" fill="#cde5f7"/>
+    <path d="M54 68 L74 36 L106 36 L126 68 Z" fill="#a8d1ef"/>
+    <rect x="74" y="28" width="32" height="12" rx="6" fill="#7cb2da"/>
+    <circle cx="90" cy="120" r="14" fill="#ffffff" opacity="0.9"/>
+    <path d="M90 112 Q98 122 90 128 Q82 122 90 112 Z" fill="#9bc7ea"/>
+  </svg>`,
+  bread: `<svg viewBox="0 0 180 180" role="img" aria-label="빵 그림">
+    <circle cx="90" cy="90" r="82" fill="#fcf3e4"/>
+    <path d="M40 84 Q38 44 90 44 Q142 44 140 84 L132 134 Q130 144 118 144 L62 144 Q50 144 48 134 Z" fill="#d79f68"/>
+    <path d="M48 84 Q47 54 90 54 Q133 54 132 84 L125 130 Q124 136 116 136 L64 136 Q56 136 55 130 Z" fill="#f7e3be"/>
+    <rect x="74" y="84" width="32" height="18" rx="8" fill="#f7d76d"/>
+  </svg>`,
+  egg: `<svg viewBox="0 0 180 180" role="img" aria-label="달걀 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff7e6"/>
+    <ellipse cx="90" cy="138" rx="34" ry="8" fill="#e9dcc8"/>
+    <path d="M90 36 C122 36 138 78 138 102 C138 128 118 142 90 142 C62 142 42 128 42 102 C42 78 58 36 90 36 Z" fill="#f5e7d2"/>
+    <ellipse cx="74" cy="78" rx="11" ry="22" transform="rotate(14 74 78)" fill="#fffaf0" opacity="0.85"/>
+  </svg>`,
+  cookie: `<svg viewBox="0 0 180 180" role="img" aria-label="쿠키 그림">
+    <circle cx="90" cy="90" r="82" fill="#fbf1e4"/>
+    <circle cx="90" cy="90" r="52" fill="#deb07a"/>
+    <circle cx="90" cy="90" r="46" fill="#e6bc88"/>
+    <circle cx="70" cy="72" r="7.5" fill="#7c5338"/>
+    <circle cx="106" cy="68" r="6.5" fill="#7c5338"/>
+    <circle cx="92" cy="94" r="8" fill="#7c5338"/>
+    <circle cx="68" cy="108" r="6.5" fill="#7c5338"/>
+    <circle cx="114" cy="104" r="7.5" fill="#7c5338"/>
+    <circle cx="88" cy="122" r="5" fill="#7c5338"/>
+  </svg>`,
+  rice: `<svg viewBox="0 0 180 180" role="img" aria-label="밥 그림">
+    <circle cx="90" cy="90" r="82" fill="#f8f3eb"/>
+    <ellipse cx="90" cy="88" rx="46" ry="34" fill="#ffffff"/>
+    <circle cx="72" cy="76" r="5" fill="#f2efe9"/>
+    <circle cx="92" cy="70" r="5" fill="#f2efe9"/>
+    <circle cx="110" cy="78" r="5" fill="#f2efe9"/>
+    <path d="M36 90 Q36 142 90 142 Q144 142 144 90 Z" fill="#89b8d8"/>
+    <rect x="66" y="138" width="48" height="10" rx="5" fill="#6b9cc0"/>
+  </svg>`,
+  cake: `<svg viewBox="0 0 180 180" role="img" aria-label="케이크 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff2f5"/>
+    <rect x="44" y="92" width="92" height="48" rx="12" fill="#f7e2be"/>
+    <rect x="44" y="112" width="92" height="10" fill="#f49fb0"/>
+    <path d="M42 96 Q44 76 62 76 L118 76 Q136 76 138 96 Q128 106 116 96 Q104 106 90 96 Q76 106 64 96 Q52 106 42 96 Z" fill="#ffffff"/>
+    <rect x="86" y="48" width="8" height="28" rx="3" fill="#9bc7ea"/>
+    <path d="M90 30 Q98 40 90 48 Q82 40 90 30 Z" fill="#f7c84d"/>
+  </svg>`,
+  juice: `<svg viewBox="0 0 180 180" role="img" aria-label="주스 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff5e6"/>
+    <path d="M98 62 L114 30 L124 34 L106 66 Z" fill="#8bc39b"/>
+    <path d="M58 64 L122 64 L112 144 L68 144 Z" fill="#ffffff"/>
+    <path d="M62 84 L118 84 L111 140 L69 140 Z" fill="#f7ad5c"/>
+    <ellipse cx="90" cy="84" rx="28" ry="6" fill="#ffc987"/>
+  </svg>`,
+  eye: `<svg viewBox="0 0 180 180" role="img" aria-label="눈 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef5fc"/>
+    <path d="M26 90 Q90 36 154 90 Q90 144 26 90 Z" fill="#ffffff"/>
+    <circle cx="90" cy="90" r="28" fill="#89bce0"/>
+    <circle cx="90" cy="90" r="14" fill="#3f4650"/>
+    <circle cx="82" cy="81" r="6" fill="#ffffff"/>
+    <circle cx="99" cy="97" r="3" fill="#ffffff" opacity="0.8"/>
+    <path d="M46 66 L40 52 M90 54 L90 38 M134 66 L140 52" fill="none" stroke="#6c7d90" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+  nose: `<svg viewBox="0 0 180 180" role="img" aria-label="코 그림">
+    <circle cx="90" cy="90" r="82" fill="#fdf1ea"/>
+    <path d="M90 36 L90 88 C90 110 124 106 122 126 C120 139 106 142 90 136 C74 142 60 139 58 126 C56 106 90 110 90 88 Z" fill="#f3c4ab"/>
+    <ellipse cx="75" cy="124" rx="7" ry="4.5" fill="#b77f66"/>
+    <ellipse cx="105" cy="124" rx="7" ry="4.5" fill="#b77f66"/>
+    <ellipse cx="82" cy="84" rx="6" ry="18" fill="#fce1d2" opacity="0.8"/>
+  </svg>`,
+  mouth: `<svg viewBox="0 0 180 180" role="img" aria-label="입 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff0f2"/>
+    <path d="M34 80 Q90 66 146 80 Q134 138 90 138 Q46 138 34 80 Z" fill="#f08f96"/>
+    <path d="M48 84 Q90 74 132 84 Q124 98 90 98 Q56 98 48 84 Z" fill="#ffffff"/>
+    <path d="M62 122 Q90 104 118 122 Q108 134 90 134 Q72 134 62 122 Z" fill="#f4b2b7"/>
+  </svg>`,
+  hand: `<svg viewBox="0 0 180 180" role="img" aria-label="손 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef6fc"/>
+    <rect x="64" y="82" width="58" height="62" rx="26" fill="#f5c9ae"/>
+    <rect x="62" y="42" width="14" height="50" rx="7" fill="#f5c9ae"/>
+    <rect x="80" y="32" width="14" height="56" rx="7" fill="#f5c9ae"/>
+    <rect x="98" y="38" width="14" height="52" rx="7" fill="#f5c9ae"/>
+    <rect x="115" y="54" width="13" height="44" rx="6.5" fill="#f5c9ae"/>
+    <rect x="42" y="82" width="14" height="36" rx="7" transform="rotate(-32 49 100)" fill="#f5c9ae"/>
+    <ellipse cx="92" cy="116" rx="18" ry="14" fill="#f9dcc9" opacity="0.6"/>
+  </svg>`,
+  foot: `<svg viewBox="0 0 180 180" role="img" aria-label="발 그림">
+    <circle cx="90" cy="90" r="82" fill="#f0f7f2"/>
+    <ellipse cx="90" cy="106" rx="28" ry="42" fill="#f4c7ab"/>
+    <circle cx="64" cy="56" r="11" fill="#f4c7ab"/>
+    <circle cx="84" cy="48" r="9.5" fill="#f4c7ab"/>
+    <circle cx="101" cy="50" r="8" fill="#f4c7ab"/>
+    <circle cx="115" cy="58" r="7" fill="#f4c7ab"/>
+    <circle cx="125" cy="70" r="6" fill="#f4c7ab"/>
+    <ellipse cx="90" cy="118" rx="16" ry="20" fill="#f9dac6" opacity="0.6"/>
+  </svg>`,
+  ear: `<svg viewBox="0 0 180 180" role="img" aria-label="귀 그림">
+    <circle cx="90" cy="90" r="82" fill="#fbf3eb"/>
+    <path d="M62 84 C60 44 122 36 126 84 C128 112 108 144 82 144 C64 144 58 128 66 116 C70 110 64 102 62 84 Z" fill="#f4c6aa"/>
+    <path d="M80 86 C80 62 110 60 110 86 C110 104 98 124 84 122" fill="none" stroke="#d99f80" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="92" cy="96" r="8" fill="#e6b092"/>
+  </svg>`,
+  face: `<svg viewBox="0 0 180 180" role="img" aria-label="얼굴 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff3ec"/>
+    <ellipse cx="44" cy="96" rx="10" ry="14" fill="#f3c9b2"/>
+    <ellipse cx="136" cy="96" rx="10" ry="14" fill="#f3c9b2"/>
+    <ellipse cx="90" cy="94" rx="44" ry="50" fill="#f7d5bf"/>
+    <path d="M46 78 Q90 32 134 78 Q122 44 90 42 Q58 44 46 78 Z" fill="#8d6b58"/>
+    <circle cx="72" cy="90" r="5" fill="#4f4038"/>
+    <circle cx="108" cy="90" r="5" fill="#4f4038"/>
+    <ellipse cx="62" cy="105" rx="8" ry="5" fill="#f3a8a8" opacity="0.65"/>
+    <ellipse cx="118" cy="105" rx="8" ry="5" fill="#f3a8a8" opacity="0.65"/>
+    <path d="M88 96 L92 103 L86 105" fill="none" stroke="#c99579" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M74 118 Q90 130 106 118" fill="none" stroke="#b56c64" stroke-width="3.2" stroke-linecap="round"/>
+  </svg>`,
+  tongue: `<svg viewBox="0 0 180 180" role="img" aria-label="혀 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff0f3"/>
+    <path d="M36 74 Q90 62 144 74 Q134 126 90 126 Q46 126 36 74 Z" fill="#a8565d"/>
+    <path d="M52 78 Q90 70 128 78 Q120 90 90 90 Q60 90 52 78 Z" fill="#ffffff"/>
+    <path d="M68 96 L112 96 L112 126 Q112 150 90 150 Q68 150 68 126 Z" fill="#f08390"/>
+    <line x1="90" y1="98" x2="90" y2="132" stroke="#d46473" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+  toe: `<svg viewBox="0 0 180 180" role="img" aria-label="발가락 그림">
+    <circle cx="90" cy="90" r="82" fill="#f2f7f3"/>
+    <ellipse cx="90" cy="112" rx="28" ry="38" fill="#dfd5cc"/>
+    <circle cx="62" cy="60" r="12" fill="#e95f52"/>
+    <circle cx="84" cy="52" r="10" fill="#e95f52"/>
+    <circle cx="102" cy="55" r="8.5" fill="#e95f52"/>
+    <circle cx="117" cy="63" r="7.5" fill="#e95f52"/>
+    <circle cx="127" cy="76" r="6.5" fill="#e95f52"/>
+  </svg>`,
+  red: `<svg viewBox="0 0 180 180" role="img" aria-label="빨간색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#ffeded"/>
+    <circle cx="90" cy="90" r="62" fill="#e84c4c"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#ff8e8e" opacity="0.55"/>
+  </svg>`,
+  blue: `<svg viewBox="0 0 180 180" role="img" aria-label="파란색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#ebf4ff"/>
+    <circle cx="90" cy="90" r="62" fill="#3b82e6"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#89b8ff" opacity="0.55"/>
+  </svg>`,
+  yellow: `<svg viewBox="0 0 180 180" role="img" aria-label="노란색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#fff9df"/>
+    <circle cx="90" cy="90" r="62" fill="#f5c828"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#ffe98a" opacity="0.65"/>
+  </svg>`,
+  green: `<svg viewBox="0 0 180 180" role="img" aria-label="초록색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#eaf8ee"/>
+    <circle cx="90" cy="90" r="62" fill="#38a962"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#7fd89f" opacity="0.55"/>
+  </svg>`,
+  circle: `<svg viewBox="0 0 180 180" role="img" aria-label="동그라미 모양">
+    <circle cx="90" cy="90" r="82" fill="#f3effc"/>
+    <circle cx="90" cy="90" r="56" fill="#a792e0"/>
+    <circle cx="90" cy="90" r="34" fill="#d9cef6"/>
+    <circle cx="90" cy="90" r="14" fill="#f3effc"/>
+  </svg>`,
+  star: `<svg viewBox="0 0 180 180" role="img" aria-label="별 모양">
+    <circle cx="90" cy="90" r="82" fill="#fff8e3"/>
+    <polygon points="90,26 108,68 154,72 119,102 130,147 90,123 50,147 61,102 26,72 72,68" fill="#f6c74c" stroke="#f6c74c" stroke-width="8" stroke-linejoin="round"/>
+    <circle cx="76" cy="88" r="5" fill="#7c5d19"/>
+    <circle cx="104" cy="88" r="5" fill="#7c5d19"/>
+    <path d="M82 100 Q90 107 98 100" fill="none" stroke="#7c5d19" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  sun: `<svg viewBox="0 0 180 180" role="img" aria-label="해 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff9e3"/>
+    <g stroke="#f6bd42" stroke-width="8" stroke-linecap="round">
+      <line x1="90" y1="22" x2="90" y2="38"/><line x1="90" y1="142" x2="90" y2="158"/>
+      <line x1="22" y1="90" x2="38" y2="90"/><line x1="142" y1="90" x2="158" y2="90"/>
+      <line x1="42" y1="42" x2="53" y2="53"/><line x1="127" y1="127" x2="138" y2="138"/>
+      <line x1="138" y1="42" x2="127" y2="53"/><line x1="53" y1="127" x2="42" y2="138"/>
+    </g>
+    <circle cx="90" cy="90" r="38" fill="#f7ce4e"/>
+  </svg>`,
+  moon: `<svg viewBox="0 0 180 180" role="img" aria-label="달 그림">
+    <circle cx="90" cy="90" r="82" fill="#edf0fa"/>
+    <path d="M108 34 A56 56 0 1 0 142 126 A44 44 0 1 1 108 34 Z" fill="#f5d56a"/>
+    <circle cx="128" cy="54" r="5" fill="#c7b8ea"/>
+    <circle cx="142" cy="78" r="3.5" fill="#c7b8ea"/>
+  </svg>`,
+  tree: `<svg viewBox="0 0 180 180" role="img" aria-label="나무 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef7ef"/>
+    <rect x="78" y="96" width="24" height="54" rx="8" fill="#b4835e"/>
+    <circle cx="90" cy="70" r="34" fill="#7bc48a"/>
+    <circle cx="62" cy="86" r="24" fill="#8fd09c"/>
+    <circle cx="118" cy="86" r="24" fill="#8fd09c"/>
+  </svg>`,
+  flower: `<svg viewBox="0 0 180 180" role="img" aria-label="꽃 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff2f6"/>
+    <rect x="86" y="88" width="8" height="62" rx="4" fill="#7ec28b"/>
+    <ellipse cx="70" cy="126" rx="16" ry="9" transform="rotate(-25 70 126)" fill="#8fd09c"/>
+    <circle cx="90" cy="48" r="18" fill="#f6a2b8"/>
+    <circle cx="118" cy="68" r="18" fill="#f6a2b8"/>
+    <circle cx="106" cy="98" r="18" fill="#f6a2b8"/>
+    <circle cx="74" cy="98" r="18" fill="#f6a2b8"/>
+    <circle cx="62" cy="68" r="18" fill="#f6a2b8"/>
+    <circle cx="90" cy="76" r="16" fill="#f7d560"/>
+  </svg>`,
+  rain: `<svg viewBox="0 0 180 180" role="img" aria-label="비 그림">
+    <circle cx="90" cy="90" r="82" fill="#ebf4fb"/>
+    <path d="M52 92 Q42 92 42 80 Q42 66 56 66 Q60 44 86 44 Q112 44 118 66 Q138 66 138 80 Q138 92 126 92 Z" fill="#a8c9e6"/>
+    <g fill="#5ea8de">
+      <path d="M62 106 Q70 120 62 126 Q54 120 62 106 Z"/>
+      <path d="M90 112 Q98 126 90 132 Q82 126 90 112 Z"/>
+      <path d="M118 106 Q126 120 118 126 Q110 120 118 106 Z"/>
+      <path d="M76 132 Q83 144 76 149 Q69 144 76 132 Z"/>
+      <path d="M104 132 Q111 144 104 149 Q97 144 104 132 Z"/>
+    </g>
+  </svg>`,
+  cloud: `<svg viewBox="0 0 180 180" role="img" aria-label="구름 그림">
+    <circle cx="90" cy="90" r="82" fill="#eaf5fc"/>
+    <path d="M46 118 Q30 118 30 100 Q30 82 48 82 Q52 56 80 54 Q108 52 118 76 Q148 76 148 98 Q148 118 128 118 Z" fill="#ffffff"/>
+    <path d="M46 118 Q34 118 34 106 L144 106 Q144 118 128 118 Z" fill="#d9eaf7"/>
+  </svg>`,
+  elephant: `<svg viewBox="0 0 180 180" role="img" aria-label="코끼리 그림">
+    <circle cx="90" cy="90" r="82" fill="#edf2f7"/>
+    <circle cx="48" cy="86" r="28" fill="#a9b7c4"/>
+    <circle cx="48" cy="86" r="18" fill="#e6c8cc"/>
+    <circle cx="132" cy="86" r="28" fill="#a9b7c4"/>
+    <circle cx="132" cy="86" r="18" fill="#e6c8cc"/>
+    <circle cx="90" cy="88" r="38" fill="#b7c4d0"/>
+    <path d="M78 98 Q78 148 106 146 Q112 138 102 134 Q96 132 96 98 Z" fill="#b7c4d0"/>
+    <circle cx="75" cy="80" r="5" fill="#46505a"/>
+    <circle cx="105" cy="80" r="5" fill="#46505a"/>
+  </svg>`,
+  monkey: `<svg viewBox="0 0 180 180" role="img" aria-label="원숭이 그림">
+    <circle cx="90" cy="90" r="82" fill="#f7efe6"/>
+    <circle cx="44" cy="92" r="18" fill="#b98963"/>
+    <circle cx="44" cy="92" r="10" fill="#efd2b6"/>
+    <circle cx="136" cy="92" r="18" fill="#b98963"/>
+    <circle cx="136" cy="92" r="10" fill="#efd2b6"/>
+    <circle cx="90" cy="92" r="42" fill="#b98963"/>
+    <ellipse cx="90" cy="104" rx="28" ry="22" fill="#efd2b6"/>
+    <circle cx="74" cy="82" r="14" fill="#efd2b6"/>
+    <circle cx="106" cy="82" r="14" fill="#efd2b6"/>
+    <circle cx="74" cy="82" r="5" fill="#4a382c"/>
+    <circle cx="106" cy="82" r="5" fill="#4a382c"/>
+    <path d="M78 112 Q90 122 102 112" fill="none" stroke="#6b4f3b" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  tiger: `<svg viewBox="0 0 180 180" role="img" aria-label="호랑이 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff2e0"/>
+    <circle cx="52" cy="56" r="16" fill="#f2a24c"/>
+    <circle cx="128" cy="56" r="16" fill="#f2a24c"/>
+    <circle cx="90" cy="96" r="44" fill="#f5ad5d"/>
+    <path d="M84 54 L96 54 L90 70 Z" fill="#5e4028"/>
+    <path d="M50 86 L68 90 L52 98 Z" fill="#5e4028"/>
+    <path d="M130 86 L112 90 L128 98 Z" fill="#5e4028"/>
+    <ellipse cx="90" cy="110" rx="20" ry="14" fill="#fff1dc"/>
+    <circle cx="73" cy="88" r="5" fill="#402f22"/>
+    <circle cx="107" cy="88" r="5" fill="#402f22"/>
+    <path d="M84 102 L96 102 L90 109 Z" fill="#5e4028"/>
+  </svg>`,
+  horse: `<svg viewBox="0 0 180 180" role="img" aria-label="말 그림">
+    <circle cx="90" cy="90" r="82" fill="#f5eee5"/>
+    <path d="M68 42 L56 26 L78 36 Z" fill="#c28e64"/>
+    <path d="M112 42 L124 26 L102 36 Z" fill="#c28e64"/>
+    <path d="M74 36 Q90 22 106 36 L96 64 L84 64 Z" fill="#6f4c34"/>
+    <ellipse cx="90" cy="94" rx="34" ry="48" fill="#c28e64"/>
+    <ellipse cx="90" cy="126" rx="26" ry="20" fill="#e6cbb2"/>
+    <circle cx="76" cy="84" r="5" fill="#3f2d21"/>
+    <circle cx="104" cy="84" r="5" fill="#3f2d21"/>
+    <circle cx="80" cy="124" r="3.5" fill="#70513b"/>
+    <circle cx="100" cy="124" r="3.5" fill="#70513b"/>
+  </svg>`,
+  pig: `<svg viewBox="0 0 180 180" role="img" aria-label="돼지 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff0f4"/>
+    <path d="M48 76 L44 44 L76 62 Z" fill="#f49fb5"/>
+    <path d="M132 76 L136 44 L104 62 Z" fill="#f49fb5"/>
+    <circle cx="90" cy="98" r="46" fill="#f7b7c6"/>
+    <ellipse cx="90" cy="108" rx="22" ry="15" fill="#f492aa"/>
+    <ellipse cx="82" cy="108" rx="4" ry="6" fill="#a84f65"/>
+    <ellipse cx="98" cy="108" rx="4" ry="6" fill="#a84f65"/>
+    <circle cx="72" cy="84" r="5" fill="#4f3a3f"/>
+    <circle cx="108" cy="84" r="5" fill="#4f3a3f"/>
+  </svg>`,
+  duck: `<svg viewBox="0 0 180 180" role="img" aria-label="오리 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff8df"/>
+    <ellipse cx="96" cy="116" rx="44" ry="28" fill="#f7d863"/>
+    <circle cx="72" cy="70" r="28" fill="#f7d863"/>
+    <ellipse cx="44" cy="74" rx="16" ry="8" fill="#f29b4b"/>
+    <circle cx="64" cy="64" r="5" fill="#4a402d"/>
+    <ellipse cx="102" cy="116" rx="22" ry="12" fill="#eed055"/>
+  </svg>`,
+  sheep: `<svg viewBox="0 0 180 180" role="img" aria-label="양 그림">
+    <circle cx="90" cy="90" r="82" fill="#f0f5f1"/>
+    <circle cx="64" cy="64" r="22" fill="#ffffff"/>
+    <circle cx="90" cy="54" r="24" fill="#ffffff"/>
+    <circle cx="116" cy="64" r="22" fill="#ffffff"/>
+    <circle cx="52" cy="90" r="22" fill="#ffffff"/>
+    <circle cx="128" cy="90" r="22" fill="#ffffff"/>
+    <circle cx="66" cy="116" r="22" fill="#ffffff"/>
+    <circle cx="114" cy="116" r="22" fill="#ffffff"/>
+    <ellipse cx="90" cy="96" rx="28" ry="30" fill="#6b635d"/>
+    <circle cx="80" cy="90" r="4.5" fill="#ffffff"/>
+    <circle cx="100" cy="90" r="4.5" fill="#ffffff"/>
+    <circle cx="80" cy="90" r="2.2" fill="#2e2a28"/>
+    <circle cx="100" cy="90" r="2.2" fill="#2e2a28"/>
+  </svg>`,
+  goat: `<svg viewBox="0 0 180 180" role="img" aria-label="염소 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f2eb"/>
+    <path d="M68 58 Q58 28 76 38" fill="none" stroke="#a6957e" stroke-width="8" stroke-linecap="round"/>
+    <path d="M112 58 Q122 28 104 38" fill="none" stroke="#a6957e" stroke-width="8" stroke-linecap="round"/>
+    <ellipse cx="90" cy="92" rx="34" ry="40" fill="#f2eee6"/>
+    <path d="M80 130 L90 152 L100 130 Z" fill="#dcd4c6"/>
+    <circle cx="76" cy="84" r="5" fill="#4f463d"/>
+    <circle cx="104" cy="84" r="5" fill="#4f463d"/>
+    <path d="M84 108 L96 108 L90 115 Z" fill="#bfa295"/>
+  </svg>`,
+  owl: `<svg viewBox="0 0 180 180" role="img" aria-label="부엉이 그림">
+    <circle cx="90" cy="90" r="82" fill="#f0ecf7"/>
+    <path d="M56 54 L68 38 L78 58 Z" fill="#9c7a62"/>
+    <path d="M124 54 L112 38 L102 58 Z" fill="#9c7a62"/>
+    <ellipse cx="90" cy="96" rx="44" ry="48" fill="#a88870"/>
+    <ellipse cx="90" cy="116" rx="28" ry="26" fill="#ebd9c7"/>
+    <circle cx="72" cy="76" r="16" fill="#ffffff"/>
+    <circle cx="108" cy="76" r="16" fill="#ffffff"/>
+    <circle cx="72" cy="76" r="7" fill="#3f332c"/>
+    <circle cx="108" cy="76" r="7" fill="#3f332c"/>
+    <path d="M82 86 L98 86 L90 100 Z" fill="#f0b64d"/>
+  </svg>`,
+  pizza: `<svg viewBox="0 0 180 180" role="img" aria-label="피자 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff4e6"/>
+    <path d="M90 146 L42 52 Q90 30 138 52 Z" fill="#f5d172"/>
+    <path d="M40 54 Q90 28 140 54 L132 68 Q90 48 48 68 Z" fill="#d99a5b"/>
+    <circle cx="76" cy="80" r="9" fill="#e56c64"/>
+    <circle cx="106" cy="86" r="9" fill="#e56c64"/>
+    <circle cx="90" cy="112" r="8" fill="#e56c64"/>
+  </svg>`,
+  chicken: `<svg viewBox="0 0 180 180" role="img" aria-label="치킨 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff4e5"/>
+    <rect x="108" y="96" width="38" height="14" rx="7" transform="rotate(35 127 103)" fill="#f4eee6"/>
+    <circle cx="142" cy="120" r="8" fill="#f4eee6"/>
+    <circle cx="134" cy="130" r="8" fill="#f4eee6"/>
+    <ellipse cx="82" cy="82" rx="40" ry="30" transform="rotate(28 82 82)" fill="#d98e4e"/>
+    <ellipse cx="76" cy="74" rx="22" ry="12" transform="rotate(28 76 74)" fill="#e8aa72" opacity="0.6"/>
+  </svg>`,
+  sandwich: `<svg viewBox="0 0 180 180" role="img" aria-label="샌드위치 그림">
+    <circle cx="90" cy="90" r="82" fill="#fbf3e6"/>
+    <path d="M32 108 L148 108 L138 134 L42 134 Z" fill="#d9a46c"/>
+    <rect x="34" y="98" width="112" height="10" rx="5" fill="#7fc48a"/>
+    <rect x="38" y="88" width="104" height="10" rx="5" fill="#f07872"/>
+    <rect x="36" y="78" width="108" height="10" rx="5" fill="#f7d55e"/>
+    <path d="M32 78 L90 42 L148 78 Z" fill="#e8be8a"/>
+  </svg>`,
+  grape: `<svg viewBox="0 0 180 180" role="img" aria-label="포도 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4eefb"/>
+    <rect x="86" y="28" width="8" height="22" rx="4" fill="#8f6b51"/>
+    <ellipse cx="106" cy="40" rx="16" ry="8" transform="rotate(-20 106 40)" fill="#80c28e"/>
+    <g fill="#9f78d6">
+      <circle cx="68" cy="68" r="16"/><circle cx="90" cy="68" r="16"/><circle cx="112" cy="68" r="16"/>
+      <circle cx="78" cy="94" r="16"/><circle cx="102" cy="94" r="16"/>
+      <circle cx="90" cy="120" r="16"/>
+    </g>
+    <g fill="#c2a3ed" opacity="0.6">
+      <circle cx="63" cy="63" r="5"/><circle cx="85" cy="63" r="5"/><circle cx="107" cy="63" r="5"/>
+      <circle cx="73" cy="89" r="5"/><circle cx="85" cy="115" r="5"/>
+    </g>
+  </svg>`,
+  tomato: `<svg viewBox="0 0 180 180" role="img" aria-label="토마토 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff0ee"/>
+    <ellipse cx="90" cy="98" rx="52" ry="44" fill="#eb5c52"/>
+    <ellipse cx="70" cy="84" rx="10" ry="18" transform="rotate(20 70 84)" fill="#f7968f" opacity="0.6"/>
+    <path d="M90 42 L98 56 L116 54 L100 66 L104 82 L90 70 L76 82 L80 66 L64 54 L82 56 Z" fill="#5da869"/>
+  </svg>`,
+  potato: `<svg viewBox="0 0 180 180" role="img" aria-label="감자 그림">
+    <circle cx="90" cy="90" r="82" fill="#f7f1e6"/>
+    <path d="M46 92 C44 58 84 44 114 54 C144 64 148 106 122 126 C96 146 48 128 46 92 Z" fill="#d9b27c"/>
+    <circle cx="74" cy="82" r="4" fill="#a88456"/>
+    <circle cx="110" cy="78" r="3.5" fill="#a88456"/>
+    <circle cx="94" cy="112" r="4" fill="#a88456"/>
+    <circle cx="122" cy="104" r="3" fill="#a88456"/>
+  </svg>`,
+  carrot: `<svg viewBox="0 0 180 180" role="img" aria-label="당근 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff2e6"/>
+    <ellipse cx="112" cy="48" rx="10" ry="20" transform="rotate(35 112 48)" fill="#78bf82"/>
+    <ellipse cx="126" cy="58" rx="9" ry="18" transform="rotate(62 126 58)" fill="#8fd099"/>
+    <path d="M108 54 L126 72 L46 138 Z" fill="#f28c44"/>
+    <path d="M90 74 L100 84 M76 92 L84 100" stroke="#d9712b" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+  hamburger: `<svg viewBox="0 0 180 180" role="img" aria-label="햄버거 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff5e6"/>
+    <path d="M40 84 Q40 42 90 42 Q140 42 140 84 Z" fill="#e6ae6e"/>
+    <circle cx="72" cy="58" r="3" fill="#fff6e6"/><circle cx="94" cy="54" r="3" fill="#fff6e6"/><circle cx="112" cy="64" r="3" fill="#fff6e6"/>
+    <rect x="36" y="84" width="108" height="10" rx="5" fill="#7bc482"/>
+    <rect x="40" y="94" width="100" height="8" rx="4" fill="#f5cf4f"/>
+    <rect x="38" y="102" width="104" height="16" rx="8" fill="#8f5a3e"/>
+    <path d="M40 118 L140 118 Q140 138 118 138 L62 138 Q40 138 40 118 Z" fill="#e6ae6e"/>
+  </svg>`,
+  candy: `<svg viewBox="0 0 180 180" role="img" aria-label="사탕 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff0f6"/>
+    <path d="M56 90 L26 68 L34 112 Z" fill="#f6b2c6"/>
+    <path d="M124 90 L154 68 L146 112 Z" fill="#f6b2c6"/>
+    <circle cx="90" cy="90" r="36" fill="#f07fa0"/>
+    <path d="M68 74 Q90 90 112 74 M68 106 Q90 90 112 106" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+  </svg>`,
+  head: `<svg viewBox="0 0 180 180" role="img" aria-label="머리 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="90" cy="38" r="20" fill="#e95f52"/>
+  </svg>`,
+  arm: `<svg viewBox="0 0 180 180" role="img" aria-label="팔 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <rect x="114" y="68" width="22" height="15" rx="7" transform="rotate(50 125 75)" fill="#e95f52"/><rect x="131" y="88" width="15" height="30" rx="7" transform="rotate(-8 139 103)" fill="#e95f52"/>
+  </svg>`,
+  leg: `<svg viewBox="0 0 180 180" role="img" aria-label="다리 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#e95f52"/>
+  </svg>`,
+  finger: `<svg viewBox="0 0 180 180" role="img" aria-label="손가락 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <rect x="64" y="82" width="58" height="62" rx="26" fill="#d5d1cc"/>
+    <rect x="42" y="82" width="14" height="36" rx="7" transform="rotate(-32 49 100)" fill="#d5d1cc"/>
+    <rect x="62" y="42" width="14" height="50" rx="7" fill="#e95f52"/>
+    <rect x="80" y="32" width="14" height="56" rx="7" fill="#e95f52"/>
+    <rect x="98" y="38" width="14" height="52" rx="7" fill="#e95f52"/>
+    <rect x="115" y="54" width="13" height="44" rx="6.5" fill="#e95f52"/>
+  </svg>`,
+  hair: `<svg viewBox="0 0 180 180" role="img" aria-label="머리카락 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <ellipse cx="42" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="138" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="90" cy="92" rx="46" ry="54" fill="#d5d1cc"/>
+    <path d="M46 74 Q90 26 134 74 Q122 40 90 38 Q58 40 46 74 Z" fill="#c4bfb9"/>
+    <circle cx="72" cy="90" r="4.5" fill="#c4bfb9"/>
+    <circle cx="108" cy="90" r="4.5" fill="#c4bfb9"/>
+    <path d="M86 104 Q90 109 94 104" fill="none" stroke="#c4bfb9" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M77 120 Q90 127 103 120" fill="none" stroke="#c4bfb9" stroke-width="3" stroke-linecap="round"/>
+    <path d="M44 78 Q90 22 136 78 Q124 34 90 32 Q56 34 44 78 Z" fill="#e95f52"/>
+  </svg>`,
+  tooth: `<svg viewBox="0 0 180 180" role="img" aria-label="치아 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <path d="M62 46 C44 46 44 82 54 102 C60 116 64 146 76 146 C84 146 86 116 90 116 C94 116 96 146 104 146 C116 146 120 116 126 102 C136 82 136 46 118 46 C106 46 98 54 90 54 C82 54 74 46 62 46 Z" fill="#ffffff" stroke="#cbd2d9" stroke-width="5"/>
+  </svg>`,
+  cheek: `<svg viewBox="0 0 180 180" role="img" aria-label="볼 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <ellipse cx="42" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="138" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="90" cy="92" rx="46" ry="54" fill="#d5d1cc"/>
+    <path d="M46 74 Q90 26 134 74 Q122 40 90 38 Q58 40 46 74 Z" fill="#c4bfb9"/>
+    <circle cx="72" cy="90" r="4.5" fill="#c4bfb9"/>
+    <circle cx="108" cy="90" r="4.5" fill="#c4bfb9"/>
+    <path d="M86 104 Q90 109 94 104" fill="none" stroke="#c4bfb9" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M77 120 Q90 127 103 120" fill="none" stroke="#c4bfb9" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="62" cy="106" rx="11" ry="8" fill="#e95f52"/><ellipse cx="118" cy="106" rx="11" ry="8" fill="#e95f52"/>
+  </svg>`,
+  chin: `<svg viewBox="0 0 180 180" role="img" aria-label="턱 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <ellipse cx="42" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="138" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="90" cy="92" rx="46" ry="54" fill="#d5d1cc"/>
+    <path d="M46 74 Q90 26 134 74 Q122 40 90 38 Q58 40 46 74 Z" fill="#c4bfb9"/>
+    <circle cx="72" cy="90" r="4.5" fill="#c4bfb9"/>
+    <circle cx="108" cy="90" r="4.5" fill="#c4bfb9"/>
+    <path d="M86 104 Q90 109 94 104" fill="none" stroke="#c4bfb9" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M77 120 Q90 127 103 120" fill="none" stroke="#c4bfb9" stroke-width="3" stroke-linecap="round"/>
+    <path d="M72 132 Q90 150 108 132 Q100 144 90 146 Q80 144 72 132 Z" fill="#e95f52"/><ellipse cx="90" cy="138" rx="13" ry="7" fill="#e95f52"/>
+  </svg>`,
+  lip: `<svg viewBox="0 0 180 180" role="img" aria-label="입술 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <path d="M36 90 Q66 64 90 78 Q114 64 144 90 Q114 86 90 92 Q66 86 36 90 Z" fill="#e95f52"/>
+    <path d="M38 92 Q90 138 142 92 Q114 96 90 96 Q66 96 38 92 Z" fill="#f08280"/>
+  </svg>`,
+  pink: `<svg viewBox="0 0 180 180" role="img" aria-label="분홍색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#fff0f5"/>
+    <circle cx="90" cy="90" r="62" fill="#f48fb1"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#f8bbd0" opacity="0.5"/>
+  </svg>`,
+  black: `<svg viewBox="0 0 180 180" role="img" aria-label="검정색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#ececef"/>
+    <circle cx="90" cy="90" r="62" fill="#26282c"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#666b75" opacity="0.5"/>
+  </svg>`,
+  white: `<svg viewBox="0 0 180 180" role="img" aria-label="흰색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#edeae4"/>
+    <circle cx="90" cy="90" r="62" fill="#ffffff" stroke="#cfc8be" stroke-width="4"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#f5f5f5" opacity="0.5"/>
+  </svg>`,
+  brown: `<svg viewBox="0 0 180 180" role="img" aria-label="갈색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#f5efe8"/>
+    <circle cx="90" cy="90" r="62" fill="#8d5b3c"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#be8f70" opacity="0.5"/>
+  </svg>`,
+  square: `<svg viewBox="0 0 180 180" role="img" aria-label="네모 선 도형">
+    <circle cx="90" cy="90" r="82" fill="#f7f7f7"/>
+    <rect x="40" y="40" width="100" height="100" fill="none" stroke="#6c7178" stroke-width="10" stroke-linejoin="round"/>
+  </svg>`,
+  triangle: `<svg viewBox="0 0 180 180" role="img" aria-label="세모 선 도형">
+    <circle cx="90" cy="90" r="82" fill="#f7f7f7"/>
+    <polygon points="90,34 148,136 32,136" fill="none" stroke="#6c7178" stroke-width="10" stroke-linejoin="round"/>
+  </svg>`,
+  snow: `<svg viewBox="0 0 180 180" role="img" aria-label="눈 그림">
+    <circle cx="90" cy="90" r="82" fill="#edf4fa"/>
+    <g stroke="#7bb4e0" stroke-width="8" stroke-linecap="round">
+      <line x1="90" y1="30" x2="90" y2="150"/>
+      <line x1="38" y1="60" x2="142" y2="120"/>
+      <line x1="142" y1="60" x2="38" y2="120"/>
+    </g>
+    <circle cx="90" cy="90" r="10" fill="#a8d3f2"/>
+  </svg>`,
+  wind: `<svg viewBox="0 0 180 180" role="img" aria-label="바람 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef6f9"/>
+    <path d="M30 74 L112 74 Q128 74 128 60 Q128 46 114 46" fill="none" stroke="#85bfd8" stroke-width="9" stroke-linecap="round"/>
+    <path d="M26 98 L138 98 Q152 98 152 84" fill="none" stroke="#a6d1e3" stroke-width="9" stroke-linecap="round"/>
+    <path d="M40 122 L106 122 Q122 122 122 136 Q122 146 110 146" fill="none" stroke="#85bfd8" stroke-width="9" stroke-linecap="round"/>
+  </svg>`,
+  mountain: `<svg viewBox="0 0 180 180" role="img" aria-label="산 그림">
+    <circle cx="90" cy="90" r="82" fill="#edf6f2"/>
+    <polygon points="24,136 82,48 140,136" fill="#7cb88e"/>
+    <polygon points="62,78 82,48 102,78 90,72 82,82 74,72" fill="#ffffff"/>
+    <polygon points="78,136 120,76 158,136" fill="#639e76"/>
+  </svg>`,
+  river: `<svg viewBox="0 0 180 180" role="img" aria-label="강 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef7f0"/>
+    <path d="M84 26 Q116 56 76 86 Q38 114 88 154 L126 154 Q76 116 114 86 Q150 56 108 26 Z" fill="#6cb5e3"/>
+    <path d="M96 42 Q108 58 92 72 M78 106 Q92 122 104 136" fill="none" stroke="#b9e0f7" stroke-width="5" stroke-linecap="round"/>
+  </svg>`,
+  rainbow: `<svg viewBox="0 0 180 180" role="img" aria-label="무지개 그림">
+    <circle cx="90" cy="90" r="82" fill="#f0f6fc"/>
+    <path d="M30 124 A60 60 0 0 1 150 124" fill="none" stroke="#f07878" stroke-width="10"/>
+    <path d="M40 124 A50 50 0 0 1 140 124" fill="none" stroke="#f7b45c" stroke-width="10"/>
+    <path d="M50 124 A40 40 0 0 1 130 124" fill="none" stroke="#f7de62" stroke-width="10"/>
+    <path d="M60 124 A30 30 0 0 1 120 124" fill="none" stroke="#7ec989" stroke-width="10"/>
+    <path d="M70 124 A20 20 0 0 1 110 124" fill="none" stroke="#6caae3" stroke-width="10"/>
+  </svg>`,
+  leaf: `<svg viewBox="0 0 180 180" role="img" aria-label="나뭇잎 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef7ed"/>
+    <path d="M44 132 C38 66 94 36 138 42 C144 86 114 140 44 132 Z" fill="#7ec487"/>
+    <path d="M38 140 L118 62" stroke="#579c61" stroke-width="6" stroke-linecap="round"/>
+    <path d="M72 106 L74 82 M92 86 L112 88" stroke="#a6dfb0" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+  giraffe: `<svg viewBox="0 0 180 180" role="img" aria-label="기린 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff7e3"/>
+    <rect x="78" y="68" width="24" height="86" rx="10" fill="#f5c65d"/>
+    <circle cx="86" cy="98" r="6" fill="#c78a42"/><circle cx="96" cy="120" r="7" fill="#c78a42"/><circle cx="84" cy="138" r="5" fill="#c78a42"/>
+    <line x1="80" y1="30" x2="76" y2="48" stroke="#c78a42" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="30" x2="104" y2="48" stroke="#c78a42" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="75" cy="28" r="5" fill="#c78a42"/><circle cx="105" cy="28" r="5" fill="#c78a42"/>
+    <ellipse cx="90" cy="58" rx="28" ry="22" fill="#f5c65d"/>
+    <ellipse cx="90" cy="68" rx="16" ry="10" fill="#fae2b0"/>
+    <circle cx="78" cy="54" r="4.5" fill="#4f3d28"/><circle cx="102" cy="54" r="4.5" fill="#4f3d28"/>
+  </svg>`,
+  penguin: `<svg viewBox="0 0 180 180" role="img" aria-label="펭귄 그림">
+    <circle cx="90" cy="90" r="82" fill="#ebf4fa"/>
+    <ellipse cx="74" cy="144" rx="12" ry="6" fill="#f2a24c"/>
+    <ellipse cx="106" cy="144" rx="12" ry="6" fill="#f2a24c"/>
+    <ellipse cx="90" cy="96" rx="40" ry="50" fill="#45505e"/>
+    <ellipse cx="90" cy="108" rx="26" ry="34" fill="#ffffff"/>
+    <circle cx="76" cy="70" r="5" fill="#ffffff"/><circle cx="104" cy="70" r="5" fill="#ffffff"/>
+    <circle cx="76" cy="70" r="2.5" fill="#232930"/><circle cx="104" cy="70" r="2.5" fill="#232930"/>
+    <path d="M82 78 L98 78 L90 90 Z" fill="#f2a24c"/>
+  </svg>`,
+  dolphin: `<svg viewBox="0 0 180 180" role="img" aria-label="돌고래 그림">
+    <circle cx="90" cy="90" r="82" fill="#e6f4fb"/>
+    <path d="M40 120 Q56 44 128 66 Q142 74 150 86 Q130 88 122 86 Q100 100 72 104 L58 134 L40 120 Z" fill="#6ab0de"/>
+    <path d="M86 52 Q94 34 106 54 Z" fill="#5196c4"/>
+    <path d="M40 120 L26 112 L34 134 Z" fill="#5196c4"/>
+    <circle cx="122" cy="74" r="3.5" fill="#2b4254"/>
+  </svg>`,
+  butterfly: `<svg viewBox="0 0 180 180" role="img" aria-label="나비 그림">
+    <circle cx="90" cy="90" r="82" fill="#f6f0fa"/>
+    <ellipse cx="62" cy="72" rx="28" ry="24" transform="rotate(-24 62 72)" fill="#f49bb4"/>
+    <ellipse cx="118" cy="72" rx="28" ry="24" transform="rotate(24 118 72)" fill="#f49bb4"/>
+    <ellipse cx="64" cy="112" rx="22" ry="18" transform="rotate(20 64 112)" fill="#c2a3e8"/>
+    <ellipse cx="116" cy="112" rx="22" ry="18" transform="rotate(-20 116 112)" fill="#c2a3e8"/>
+    <rect x="85" y="54" width="10" height="76" rx="5" fill="#5a4c60"/>
+    <path d="M86 54 Q74 34 68 38 M94 54 Q106 34 112 38" fill="none" stroke="#5a4c60" stroke-width="3.5" stroke-linecap="round"/>
+  </svg>`,
+  turtle: `<svg viewBox="0 0 180 180" role="img" aria-label="거북이 그림">
+    <circle cx="90" cy="90" r="82" fill="#ebf6ee"/>
+    <ellipse cx="52" cy="122" rx="12" ry="8" fill="#8cc98f"/>
+    <ellipse cx="118" cy="122" rx="12" ry="8" fill="#8cc98f"/>
+    <circle cx="136" cy="98" r="16" fill="#8cc98f"/>
+    <circle cx="142" cy="94" r="3.5" fill="#3a4c3b"/>
+    <path d="M36 116 Q38 60 88 60 Q132 60 132 116 Z" fill="#639e68"/>
+    <path d="M62 76 L88 64 L112 76 L106 106 L68 106 Z" fill="#85bf89" opacity="0.65"/>
+  </svg>`,
+  snake: `<svg viewBox="0 0 180 180" role="img" aria-label="뱀 그림">
+    <circle cx="90" cy="90" r="82" fill="#edf6e9"/>
+    <path d="M40 124 Q64 142 90 120 Q116 98 92 78 Q72 60 118 52" fill="none" stroke="#76b879" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="122" cy="52" r="14" fill="#76b879"/>
+    <circle cx="126" cy="48" r="3.5" fill="#2e402f"/>
+    <path d="M135 54 L148 52 M142 53 L148 59" fill="none" stroke="#e56c64" stroke-width="3" stroke-linecap="round"/>
+  </svg>`,
+  kangaroo: `<svg viewBox="0 0 180 180" role="img" aria-label="캥거루 그림">
+    <circle cx="90" cy="90" r="82" fill="#fbf0e3"/>
+    <path d="M34 128 Q58 134 78 122" fill="none" stroke="#c98e5d" stroke-width="14" stroke-linecap="round"/>
+    <ellipse cx="88" cy="112" rx="28" ry="34" fill="#d49b6a"/>
+    <path d="M88 62 L78 36 L94 46 Z" fill="#d49b6a"/>
+    <path d="M106 60 L114 34 L98 46 Z" fill="#d49b6a"/>
+    <ellipse cx="102" cy="68" rx="20" ry="16" fill="#d49b6a"/>
+    <ellipse cx="96" cy="118" rx="14" ry="16" fill="#edd0b2"/>
+    <circle cx="110" cy="64" r="3.5" fill="#463222"/>
+    <rect x="82" y="140" width="38" height="10" rx="5" fill="#b87e4f"/>
+  </svg>`,
+  octopus: `<svg viewBox="0 0 180 180" role="img" aria-label="문어 그림">
+    <circle cx="90" cy="90" r="82" fill="#f3effa"/>
+    <g fill="none" stroke="#c28ad6" stroke-width="12" stroke-linecap="round">
+      <path d="M62 106 Q46 132 36 124"/>
+      <path d="M74 112 Q66 144 58 140"/>
+      <path d="M106 112 Q114 144 122 140"/>
+      <path d="M118 106 Q134 132 144 124"/>
+    </g>
+    <circle cx="90" cy="78" r="38" fill="#c28ad6"/>
+    <circle cx="76" cy="82" r="5" fill="#46324f"/>
+    <circle cx="104" cy="82" r="5" fill="#46324f"/>
+    <circle cx="90" cy="96" r="5" fill="#9a64ad"/>
+  </svg>`,
+  crocodile: `<svg viewBox="0 0 180 180" role="img" aria-label="악어 그림">
+    <circle cx="90" cy="90" r="82" fill="#ebf5ed"/>
+    <path d="M26 112 Q78 88 138 104 L138 124 Q80 132 26 112 Z" fill="#6ca875"/>
+    <path d="M58 94 L66 82 L74 92 L82 80 L90 90 L98 78 L106 90" fill="none" stroke="#4f8257" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="98" y="96" width="52" height="22" rx="10" fill="#6ca875"/>
+    <circle cx="110" cy="94" r="9" fill="#6ca875"/>
+    <circle cx="112" cy="92" r="3.5" fill="#2c3e2e"/>
+    <path d="M118 112 L123 105 L128 112 L133 105 L138 112" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+  </svg>`,
+  strawberry: `<svg viewBox="0 0 180 180" role="img" aria-label="딸기 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff0f2"/>
+    <path d="M90 48 C134 48 134 102 90 144 C46 102 46 48 90 48 Z" fill="#eb5c6e"/>
+    <path d="M90 36 L102 52 L118 46 L104 62 L90 56 L76 62 L62 46 L78 52 Z" fill="#65b874"/>
+    <g fill="#fde49c">
+      <circle cx="72" cy="80" r="3"/><circle cx="90" cy="76" r="3"/><circle cx="108" cy="80" r="3"/>
+      <circle cx="80" cy="102" r="3"/><circle cx="100" cy="102" r="3"/><circle cx="90" cy="122" r="3"/>
+    </g>
+  </svg>`,
+  watermelon: `<svg viewBox="0 0 180 180" role="img" aria-label="수박 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef7f0"/>
+    <path d="M30 82 A60 60 0 0 0 150 82 Z" fill="#4fa663"/>
+    <path d="M40 82 A50 50 0 0 0 140 82 Z" fill="#f06e78"/>
+    <g fill="#453334">
+      <circle cx="70" cy="96" r="3.5"/><circle cx="90" cy="104" r="3.5"/><circle cx="110" cy="96" r="3.5"/>
+      <circle cx="80" cy="116" r="3"/><circle cx="100" cy="116" r="3"/>
+    </g>
+  </svg>`,
+  cheese: `<svg viewBox="0 0 180 180" role="img" aria-label="치즈 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff9e3"/>
+    <polygon points="36,126 144,126 144,74 88,48 36,74" fill="#f7cf54"/>
+    <polygon points="36,74 144,74 88,48" fill="#ffe282"/>
+    <circle cx="68" cy="102" r="10" fill="#e6b635"/>
+    <circle cx="116" cy="112" r="7" fill="#e6b635"/>
+    <circle cx="98" cy="92" r="5" fill="#e6b635"/>
+  </svg>`,
+  noodle: `<svg viewBox="0 0 180 180" role="img" aria-label="국수 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff5e8"/>
+    <path d="M38 92 Q38 142 90 142 Q142 142 142 92 Z" fill="#f29a82"/>
+    <path d="M56 54 Q66 72 58 92 M78 48 Q88 68 80 92 M100 52 Q110 72 102 92 M120 56 Q128 74 120 92" fill="none" stroke="#f7d574" stroke-width="6" stroke-linecap="round"/>
+    <line x1="48" y1="42" x2="144" y2="54" stroke="#b07d56" stroke-width="6" stroke-linecap="round"/>
+  </svg>`,
+  soup: `<svg viewBox="0 0 180 180" role="img" aria-label="수프 그림">
+    <circle cx="90" cy="90" r="82" fill="#fcf4e6"/>
+    <path d="M68 58 Q62 46 68 38 M90 54 Q84 42 90 34 M112 58 Q106 46 112 38" fill="none" stroke="#d9cfc2" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 86 Q34 138 90 138 Q146 138 146 86 Z" fill="#ffffff"/>
+    <ellipse cx="90" cy="86" rx="52" ry="14" fill="#f5b85d"/>
+    <circle cx="76" cy="86" r="4" fill="#7bc482"/>
+    <circle cx="104" cy="88" r="4" fill="#e87a68"/>
+  </svg>`,
+  salad: `<svg viewBox="0 0 180 180" role="img" aria-label="샐러드 그림">
+    <circle cx="90" cy="90" r="82" fill="#eff7f0"/>
+    <circle cx="62" cy="76" r="20" fill="#7ec989"/>
+    <circle cx="118" cy="76" r="20" fill="#92d49b"/>
+    <circle cx="90" cy="64" r="22" fill="#6ab875"/>
+    <circle cx="78" cy="80" r="9" fill="#eb6c6c"/>
+    <circle cx="108" cy="82" r="9" fill="#f7d55e"/>
+    <path d="M36 90 Q36 142 90 142 Q144 142 144 90 Z" fill="#ffffff"/>
+  </svg>`,
+  pancake: `<svg viewBox="0 0 180 180" role="img" aria-label="팬케이크 그림">
+    <circle cx="90" cy="90" r="82" fill="#fbf3e6"/>
+    <ellipse cx="90" cy="128" rx="52" ry="14" fill="#d99a5b"/>
+    <ellipse cx="90" cy="112" rx="50" ry="14" fill="#e8b272"/>
+    <ellipse cx="90" cy="96" rx="48" ry="14" fill="#d99a5b"/>
+    <ellipse cx="90" cy="80" rx="46" ry="14" fill="#f0c184"/>
+    <rect x="78" y="64" width="24" height="14" rx="4" fill="#f7de62"/>
+  </svg>`,
+  popcorn: `<svg viewBox="0 0 180 180" role="img" aria-label="팝콘 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff6eb"/>
+    <circle cx="66" cy="64" r="16" fill="#fff4cf"/>
+    <circle cx="92" cy="54" r="18" fill="#fff8de"/>
+    <circle cx="114" cy="66" r="16" fill="#fff4cf"/>
+    <path d="M52 74 L128 74 L118 144 L62 144 Z" fill="#f07872"/>
+    <path d="M74 74 L84 74 L80 144 L70 144 Z" fill="#ffffff"/>
+    <path d="M100 74 L110 74 L106 144 L96 144 Z" fill="#ffffff"/>
+  </svg>`,
+  sausage: `<svg viewBox="0 0 180 180" role="img" aria-label="소시지 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff2ee"/>
+    <rect x="34" y="72" width="112" height="36" rx="18" transform="rotate(-18 90 90)" fill="#d97366"/>
+    <line x1="68" y1="84" x2="76" y2="104" stroke="#a6483e" stroke-width="4" stroke-linecap="round"/>
+    <line x1="90" y1="77" x2="98" y2="97" stroke="#a6483e" stroke-width="4" stroke-linecap="round"/>
+    <line x1="112" y1="70" x2="120" y2="90" stroke="#a6483e" stroke-width="4" stroke-linecap="round"/>
+  </svg>`,
+  shoulder: `<svg viewBox="0 0 180 180" role="img" aria-label="어깨 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="66" cy="70" rx="12" ry="9" fill="#e95f52"/><ellipse cx="114" cy="70" rx="12" ry="9" fill="#e95f52"/>
+  </svg>`,
+  knee: `<svg viewBox="0 0 180 180" role="img" aria-label="무릎 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="78" cy="132" r="9" fill="#e95f52"/><circle cx="102" cy="132" r="9" fill="#e95f52"/>
+  </svg>`,
+  elbow: `<svg viewBox="0 0 180 180" role="img" aria-label="팔꿈치 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="44" cy="90" r="9" fill="#e95f52"/><circle cx="136" cy="90" r="9" fill="#e95f52"/>
+  </svg>`,
+  stomach: `<svg viewBox="0 0 180 180" role="img" aria-label="배 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <ellipse cx="90" cy="98" rx="17" ry="13" fill="#e95f52"/>
+  </svg>`,
+  back: `<svg viewBox="0 0 180 180" role="img" aria-label="등 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <path d="M72 30 Q90 22 108 30 L108 42 Q90 46 72 42 Z" fill="#c4bfb9" opacity="0.55"/>
+    <rect x="70" y="68" width="40" height="40" rx="12" fill="#e95f52"/>
+  </svg>`,
+  neck: `<svg viewBox="0 0 180 180" role="img" aria-label="목 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <rect x="81" y="54" width="18" height="14" rx="5" fill="#e95f52"/>
+  </svg>`,
+  forehead: `<svg viewBox="0 0 180 180" role="img" aria-label="이마 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <ellipse cx="42" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="138" cy="94" rx="11" ry="15" fill="#d5d1cc"/>
+    <ellipse cx="90" cy="92" rx="46" ry="54" fill="#d5d1cc"/>
+    <path d="M46 74 Q90 26 134 74 Q122 40 90 38 Q58 40 46 74 Z" fill="#c4bfb9"/>
+    <circle cx="72" cy="90" r="4.5" fill="#c4bfb9"/>
+    <circle cx="108" cy="90" r="4.5" fill="#c4bfb9"/>
+    <path d="M86 104 Q90 109 94 104" fill="none" stroke="#c4bfb9" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M77 120 Q90 127 103 120" fill="none" stroke="#c4bfb9" stroke-width="3" stroke-linecap="round"/>
+    <rect x="64" y="56" width="52" height="18" rx="9" fill="#e95f52"/>
+  </svg>`,
+  wrist: `<svg viewBox="0 0 180 180" role="img" aria-label="손목 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <rect x="33" y="106" width="15" height="9" rx="4" fill="#e95f52"/><rect x="132" y="106" width="15" height="9" rx="4" fill="#e95f52"/>
+  </svg>`,
+  ankle: `<svg viewBox="0 0 180 180" role="img" aria-label="발목 그림">
+    <circle cx="90" cy="90" r="82" fill="#f4f6f9"/>
+    <circle cx="90" cy="38" r="19" fill="#d5d1cc"/>
+    <rect x="83" y="54" width="14" height="12" rx="6" fill="#d5d1cc"/>
+    <rect x="66" y="64" width="48" height="52" rx="18" fill="#d5d1cc"/>
+    <rect x="44" y="68" width="22" height="14" rx="7" transform="rotate(-50 55 75)" fill="#d5d1cc"/>
+    <rect x="34" y="88" width="14" height="30" rx="7" transform="rotate(8 41 103)" fill="#d5d1cc"/>
+    <rect x="114" y="68" width="22" height="14" rx="7" transform="rotate(50 125 75)" fill="#d5d1cc"/>
+    <rect x="132" y="88" width="14" height="30" rx="7" transform="rotate(-8 139 103)" fill="#d5d1cc"/>
+    <rect x="70" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <rect x="94" y="108" width="16" height="52" rx="8" fill="#d5d1cc"/>
+    <ellipse cx="76" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <ellipse cx="104" cy="160" rx="11" ry="6" fill="#d5d1cc"/>
+    <circle cx="83" cy="36" r="2.2" fill="#c4bfb9"/><circle cx="97" cy="36" r="2.2" fill="#c4bfb9"/><path d="M84 44 Q90 48 96 44" fill="none" stroke="#c4bfb9" stroke-width="2" stroke-linecap="round"/>
+    <rect x="69" y="148" width="18" height="9" rx="4" fill="#e95f52"/><rect x="93" y="148" width="18" height="9" rx="4" fill="#e95f52"/>
+  </svg>`,
+  purple: `<svg viewBox="0 0 180 180" role="img" aria-label="보라색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#f3eefb"/>
+    <circle cx="90" cy="90" r="62" fill="#8a56c4"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#bd9ae6" opacity="0.5"/>
+  </svg>`,
+  gray: `<svg viewBox="0 0 180 180" role="img" aria-label="회색 동그란 카드">
+    <circle cx="90" cy="90" r="78" fill="#f2f1ef"/>
+    <circle cx="90" cy="90" r="62" fill="#80848a"/>
+    <ellipse cx="68" cy="64" rx="14" ry="22" transform="rotate(34 68 64)" fill="#b4b8bf" opacity="0.5"/>
+  </svg>`,
+  heart: `<svg viewBox="0 0 180 180" role="img" aria-label="하트 선 도형">
+    <circle cx="90" cy="90" r="82" fill="#f7f7f7"/>
+    <path d="M90 138 C42 104 34 62 60 48 C76 40 86 52 90 62 C94 52 104 40 120 48 C146 62 138 104 90 138 Z" fill="none" stroke="#6c7178" stroke-width="10" stroke-linejoin="round"/>
+  </svg>`,
+  rectangle: `<svg viewBox="0 0 180 180" role="img" aria-label="직사각형 선 도형">
+    <circle cx="90" cy="90" r="82" fill="#f7f7f7"/>
+    <rect x="26" y="54" width="128" height="72" fill="none" stroke="#6c7178" stroke-width="10" stroke-linejoin="round"/>
+  </svg>`,
+  diamond: `<svg viewBox="0 0 180 180" role="img" aria-label="마름모 선 도형">
+    <circle cx="90" cy="90" r="82" fill="#f7f7f7"/>
+    <polygon points="90,26 144,90 90,154 36,90" fill="none" stroke="#6c7178" stroke-width="10" stroke-linejoin="round"/>
+  </svg>`,
+  oval: `<svg viewBox="0 0 180 180" role="img" aria-label="타원 선 도형">
+    <circle cx="90" cy="90" r="82" fill="#f7f7f7"/>
+    <ellipse cx="90" cy="90" rx="60" ry="38" fill="none" stroke="#6c7178" stroke-width="10"/>
+  </svg>`,
+  forest: `<svg viewBox="0 0 180 180" role="img" aria-label="숲 그림">
+    <circle cx="90" cy="90" r="82" fill="#eaf5ec"/>
+    <rect x="46" y="106" width="12" height="36" rx="4" fill="#9c7253"/>
+    <rect x="84" y="96" width="12" height="46" rx="4" fill="#8a6144"/>
+    <rect x="122" y="106" width="12" height="36" rx="4" fill="#9c7253"/>
+    <circle cx="52" cy="92" r="24" fill="#78bf86"/>
+    <circle cx="128" cy="92" r="24" fill="#78bf86"/>
+    <circle cx="90" cy="76" r="28" fill="#5da66b"/>
+  </svg>`,
+  desert: `<svg viewBox="0 0 180 180" role="img" aria-label="사막 그림">
+    <circle cx="90" cy="90" r="82" fill="#fff5df"/>
+    <circle cx="122" cy="52" r="18" fill="#f7ca52"/>
+    <path d="M18 118 Q62 84 114 118 L162 118 Q162 152 90 156 Q22 152 18 118 Z" fill="#e8c27d"/>
+    <rect x="52" y="80" width="12" height="40" rx="6" fill="#6ab578"/>
+    <path d="M40 96 L52 96 M64 90 L76 90" stroke="#6ab578" stroke-width="7" stroke-linecap="round"/>
+  </svg>`,
+  volcano: `<svg viewBox="0 0 180 180" role="img" aria-label="화산 그림">
+    <circle cx="90" cy="90" r="82" fill="#fbf0e8"/>
+    <path d="M76 48 Q68 30 82 28 Q96 26 98 42 Q112 30 116 44" fill="none" stroke="#c7c2be" stroke-width="8" stroke-linecap="round"/>
+    <polygon points="24,142 74,64 106,64 156,142" fill="#82756e"/>
+    <path d="M74 64 L106 64 L98 84 L90 74 L82 90 Z" fill="#eb604e"/>
+  </svg>`,
+  island: `<svg viewBox="0 0 180 180" role="img" aria-label="섬 그림">
+    <circle cx="90" cy="90" r="82" fill="#eaf5fc"/>
+    <path d="M22 124 Q90 116 158 124 Q146 156 90 158 Q34 156 22 124 Z" fill="#6cb5e3"/>
+    <ellipse cx="90" cy="118" rx="48" ry="18" fill="#ebd088"/>
+    <path d="M88 106 Q84 78 94 58" fill="none" stroke="#9e7452" stroke-width="9" stroke-linecap="round"/>
+    <ellipse cx="78" cy="58" rx="18" ry="7" transform="rotate(-24 78 58)" fill="#74bd80"/>
+    <ellipse cx="110" cy="58" rx="18" ry="7" transform="rotate(24 110 58)" fill="#74bd80"/>
+  </svg>`,
+  waterfall: `<svg viewBox="0 0 180 180" role="img" aria-label="폭포 그림">
+    <circle cx="90" cy="90" r="82" fill="#ebf6f9"/>
+    <rect x="28" y="48" width="44" height="92" rx="10" fill="#9a9590"/>
+    <rect x="108" y="48" width="44" height="92" rx="10" fill="#9a9590"/>
+    <rect x="64" y="48" width="52" height="92" fill="#6eb7e6"/>
+    <line x1="78" y1="62" x2="78" y2="122" stroke="#c8e8fa" stroke-width="5" stroke-linecap="round"/>
+    <line x1="100" y1="58" x2="100" y2="116" stroke="#c8e8fa" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="90" cy="140" rx="44" ry="12" fill="#a8d6f5"/>
+  </svg>`,
+  lightning: `<svg viewBox="0 0 180 180" role="img" aria-label="번개 그림">
+    <circle cx="90" cy="90" r="82" fill="#eef0f7"/>
+    <path d="M48 80 Q36 80 36 66 Q36 52 52 52 Q58 34 86 34 Q114 34 120 52 Q142 52 142 66 Q142 80 128 80 Z" fill="#8b96a6"/>
+    <polygon points="94,76 68,116 90,116 80,154 114,104 92,104" fill="#f7ca3e"/>
+  </svg>`
+};
+
+// 메모리 전용 상태 (저장소 미사용)
+const state = {
+  screen: "level",
+  level: 1,
+  mode: "mix",       // "mix" | "theme" | "review"
+  themeName: "",
+  deck: [],
+  index: 0,
+  solvedCurrent: false,
+  firstTryWrongCurrent: false,
+  firstTryCorrectCount: 0,
+  wrongIds: new Set(),
+  lastWrongIds: [],
+  volume: 0.5,
+  muted: false,
+  audioCtx: null,
+  speechSupported: typeof window !== "undefined" && ("speechSynthesis" in window)
+};
+
+function shuffle(list) {
+  const arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = arr[i];
+    arr[i] = arr[j];
+    arr[j] = tmp;
+  }
+  return arr;
+}
+
+const elScreenLevel = document.getElementById("screenLevel");
+const elScreenTheme = document.getElementById("screenTheme");
+const elScreenQuiz = document.getElementById("screenQuiz");
+const elScreenResult = document.getElementById("screenResult");
+const elBtnHome = document.getElementById("btnHome");
+const elTopProgress = document.getElementById("topProgress");
+const elBtnMute = document.getElementById("btnMute");
+const elVolSlider = document.getElementById("volSlider");
+const elLevelList = document.getElementById("levelList");
+const elBtnBackToLevel = document.getElementById("btnBackToLevel");
+const elSelectedLevelLabel = document.getElementById("selectedLevelLabel");
+const elThemeGrid = document.getElementById("themeGrid");
+const elBtnMix = document.getElementById("btnMix");
+const elProgressFill = document.getElementById("progressFill");
+const elQuizThemeTag = document.getElementById("quizThemeTag");
+const elPictureWrap = document.getElementById("pictureWrap");
+const elBtnSpeak = document.getElementById("btnSpeak");
+const elSparkleLayer = document.getElementById("sparkleLayer");
+const elFeedbackBox = document.getElementById("feedbackBox");
+const elFeedbackMsg = document.getElementById("feedbackMsg");
+const elBtnNext = document.getElementById("btnNext");
+const elChoicesGrid = document.getElementById("choicesGrid");
+const elStarsRow = document.getElementById("starsRow");
+const elResultTitle = document.getElementById("resultTitle");
+const elResultScore = document.getElementById("resultScore");
+const elReviewTitle = document.getElementById("reviewTitle");
+const elReviewList = document.getElementById("reviewList");
+const elBtnRetryWrong = document.getElementById("btnRetryWrong");
+const elBtnPlayAgain = document.getElementById("btnPlayAgain");
+const elBtnChangeTheme = document.getElementById("btnChangeTheme");
+
+function ensureAudio() {
+  if (!state.audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (Ctx) state.audioCtx = new Ctx();
+  }
+  if (state.audioCtx && state.audioCtx.state === "suspended") {
+    state.audioCtx.resume().catch(() => {});
+  }
+  return state.audioCtx;
+}
+
+function playTone(freq, startOffset, duration, type, peakGain) {
+  if (state.muted || state.volume <= 0) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime + startOffset;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, now);
+  const v = Math.max(0.0001, peakGain * state.volume);
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(v, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + duration + 0.02);
+}
+
+function playCorrectSound() {
+  playTone(523.25, 0, 0.16, "triangle", 0.34);
+  playTone(659.25, 0.09, 0.18, "triangle", 0.34);
+  playTone(783.99, 0.18, 0.28, "sine", 0.38);
+}
+
+function playSoftRetrySound() {
+  playTone(330, 0, 0.14, "sine", 0.22);
+  playTone(277.18, 0.11, 0.18, "sine", 0.2);
+}
+
+function playFanfareSound() {
+  playTone(523.25, 0, 0.16, "triangle", 0.32);
+  playTone(659.25, 0.12, 0.16, "triangle", 0.32);
+  playTone(783.99, 0.24, 0.18, "triangle", 0.34);
+  playTone(1046.5, 0.38, 0.42, "sine", 0.38);
+}
+
+function updateTtsVisibility() {
+  elBtnSpeak.classList.toggle("hidden", !state.speechSupported);
+}
+
+function speakWord(word) {
+  if (!state.speechSupported || state.muted || state.volume <= 0) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(word);
+    utter.lang = "en-US";
+    utter.rate = 0.8;
+    utter.volume = Math.max(0, Math.min(1, state.volume));
+    window.speechSynthesis.speak(utter);
+  } catch (err) {}
+}
+
+function syncSoundUI() {
+  const pct = state.muted ? 0 : Math.round(state.volume * 100);
+  elVolSlider.style.setProperty("--vol-pct", pct + "%");
+  elVolSlider.value = String(state.volume);
+  elBtnMute.textContent = state.muted || state.volume === 0 ? "🔇" : "🔔";
+  elBtnMute.classList.toggle("muted", state.muted || state.volume === 0);
+}
+
+function showScreen(name) {
+  state.screen = name;
+  elScreenLevel.classList.toggle("active", name === "level");
+  elScreenTheme.classList.toggle("active", name === "theme");
+  elScreenQuiz.classList.toggle("active", name === "quiz");
+  elScreenResult.classList.toggle("active", name === "result");
+  if (name === "level") {
+    elTopProgress.textContent = WORDS.length + "단어";
+  } else if (name === "theme") {
+    elTopProgress.textContent = state.level + "단계 · 39단어";
+  }
+}
+
+function openThemeScreen(level) {
+  state.level = level;
+  elSelectedLevelLabel.textContent = LEVEL_LABELS[level] || (level + "단계");
+  const thumbMap = {
+    1: { animal: "dog", food: "apple", body: "hand", color: "star", nature: "sun" },
+    2: { animal: "elephant", food: "pizza", body: "head", color: "square", nature: "rainbow" },
+    3: { animal: "penguin", food: "strawberry", body: "back", color: "heart", nature: "volcano" }
+  };
+  const picks = thumbMap[level] || thumbMap[1];
+  const themeKeyMap = {
+    "동물": "animal", "음식": "food", "몸": "body", "색과모양": "color", "자연": "nature"
+  };
+  elThemeGrid.querySelectorAll(".theme-card").forEach((card) => {
+    const theme = card.getAttribute("data-theme");
+    const count = WORDS.filter((w) => w.level === level && w.theme === theme).length;
+    const countEl = card.querySelector("[data-count-theme]");
+    if (countEl) countEl.textContent = count + "단어";
+    const thumbEl = card.querySelector(".theme-thumb");
+    const picKey = picks[themeKeyMap[theme]];
+    if (thumbEl && PICTURES[picKey]) thumbEl.innerHTML = PICTURES[picKey];
+  });
+  showScreen("theme");
+}
+
+function startRound(mode, themeName, customWords) {
+  ensureAudio();
+  state.mode = mode;
+  state.themeName = themeName || "";
+  state.index = 0;
+  state.solvedCurrent = false;
+  state.firstTryWrongCurrent = false;
+  state.firstTryCorrectCount = 0;
+  state.wrongIds = new Set();
+
+  if (mode === "review" && customWords && customWords.length > 0) {
+    state.deck = shuffle(customWords);
+  } else if (mode === "theme") {
+    state.deck = shuffle(WORDS.filter((w) => w.level === state.level && w.theme === themeName));
+  } else {
+    state.deck = shuffle(WORDS.filter((w) => w.level === state.level)).slice(0, 10);
+  }
+
+  showScreen("quiz");
+  renderQuestion();
+}
+
+function triggerSparkles() {
+  elSparkleLayer.innerHTML = "";
+  const icons = ["✨", "⭐", "🌟", "💫", "✨", "🎉"];
+  const spots = [[16, 28], [82, 24], [24, 72], [78, 70], [48, 16], [64, 42]];
+  spots.forEach(([x, y], i) => {
+    const span = document.createElement("span");
+    span.className = "sparkle";
+    span.textContent = icons[i % icons.length];
+    span.style.left = x + "%";
+    span.style.top = y + "%";
+    span.style.animationDelay = (i * 0.06) + "s";
+    elSparkleLayer.appendChild(span);
+  });
+}
+
+function renderQuestion() {
+  const total = state.deck.length;
+  const word = state.deck[state.index];
+  if (!word) {
+    renderResult();
+    return;
+  }
+  state.solvedCurrent = false;
+  state.firstTryWrongCurrent = false;
+  elSparkleLayer.innerHTML = "";
+
+  elTopProgress.textContent = (state.index + 1) + " / " + total;
+  elProgressFill.style.width = ((state.index / total) * 100) + "%";
+  elQuizThemeTag.textContent = state.mode === "review"
+    ? (state.level + "단계 · 다시 볼 단어")
+    : (state.level + "단계 · " + word.theme);
+  elPictureWrap.setAttribute("data-word-id", word.id);
+  elPictureWrap.innerHTML = PICTURES[word.picture] || "";
+
+  elFeedbackBox.className = "feedback-box";
+  elFeedbackMsg.innerHTML = `<span class="feedback-main">그림을 보고 골라 볼까요?</span>`;
+  elBtnNext.classList.add("hidden");
+
+  const options = shuffle([word.en].concat(word.distractors));
+  elChoicesGrid.innerHTML = "";
+  options.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "choice-btn";
+    btn.textContent = opt;
+    btn.setAttribute("data-word", opt);
+    btn.addEventListener("click", () => handleChoice(btn, opt, word));
+    elChoicesGrid.appendChild(btn);
+  });
+}
+
+function handleChoice(btn, picked, word) {
+  ensureAudio();
+  if (state.solvedCurrent) {
+    speakWord(word.en);
+    return;
+  }
+  if (picked === word.en) {
+    state.solvedCurrent = true;
+    if (!state.firstTryWrongCurrent) state.firstTryCorrectCount += 1;
+
+    elChoicesGrid.querySelectorAll(".choice-btn").forEach((b) => {
+      if (b === btn) {
+        b.classList.add("correct-pick");
+        b.classList.remove("wrong-pick");
+      } else {
+        b.disabled = true;
+      }
+    });
+
+    elFeedbackBox.className = "feedback-box correct";
+    elFeedbackMsg.innerHTML = `<span class="feedback-word" id="answerWord">${word.en} ${word.ko}</span><span class="feedback-main">참 잘했어요!</span>`;
+    const aw = document.getElementById("answerWord");
+    if (aw) aw.addEventListener("click", () => speakWord(word.en));
+
+    elBtnNext.textContent = state.index + 1 >= state.deck.length ? "결과 보기 ➜" : "다음 ➜";
+    elBtnNext.classList.remove("hidden");
+    elProgressFill.style.width = (((state.index + 1) / state.deck.length) * 100) + "%";
+
+    triggerSparkles();
+    playCorrectSound();
+    speakWord(word.en);
+  } else {
+    state.firstTryWrongCurrent = true;
+    state.wrongIds.add(word.id);
+    btn.classList.add("wrong-pick");
+    btn.disabled = true;
+
+    elFeedbackBox.className = "feedback-box retry";
+    elFeedbackMsg.innerHTML = `<span class="feedback-main">아깝다! 다시 골라 보자</span><span class="feedback-sub">그림을 천천히 살펴보세요.</span>`;
+    playSoftRetrySound();
+  }
+}
+
+function renderResult() {
+  showScreen("result");
+  const total = state.deck.length;
+  const correct = state.firstTryCorrectCount;
+  const ratio = total > 0 ? correct / total : 0;
+  let stars = 1;
+  let title = "끝까지 잘 풀었어요!";
+  if (ratio >= 0.9) { stars = 3; title = "최고예요! 별 3개!"; }
+  else if (ratio >= 0.6) { stars = 2; title = "아주 잘했어요!"; }
+
+  let starsHtml = "";
+  for (let i = 1; i <= 3; i++) {
+    starsHtml += `<span class="${i <= stars ? "star-on" : "star-off"}">★</span>`;
+  }
+  elStarsRow.innerHTML = starsHtml;
+  elStarsRow.setAttribute("data-stars", String(stars));
+  elResultTitle.textContent = title;
+  elResultScore.textContent = "첫 시도에 " + correct + " / " + total + "개 정답";
+  elTopProgress.textContent = "완료!";
+
+  state.lastWrongIds = Array.from(state.wrongIds);
+  const wrongWords = state.lastWrongIds
+    .map((id) => WORDS.find((w) => w.id === id))
+    .filter(Boolean);
+
+  elReviewList.innerHTML = "";
+  if (wrongWords.length === 0) {
+    elReviewTitle.textContent = "다시 볼 단어 (0개)";
+    elReviewList.innerHTML = `<div class="review-empty">틀린 단어가 없어요! 정말 멋져요!</div>`;
+    elBtnRetryWrong.classList.add("hidden");
+  } else {
+    elReviewTitle.textContent = "다시 볼 단어 (" + wrongWords.length + "개)";
+    wrongWords.forEach((w) => {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "review-chip";
+      chip.innerHTML = `<span>${w.en}</span><span class="review-chip-ko">${w.ko}</span>`;
+      chip.addEventListener("click", () => { ensureAudio(); speakWord(w.en); });
+      elReviewList.appendChild(chip);
+    });
+    elBtnRetryWrong.textContent = "다시 볼 단어 풀기 (" + wrongWords.length + "개)";
+    elBtnRetryWrong.classList.remove("hidden");
+  }
+  playFanfareSound();
+}
+
+// 이벤트
+elLevelList.addEventListener("click", (e) => {
+  const card = e.target.closest(".level-card");
+  if (!card) return;
+  openThemeScreen(parseInt(card.getAttribute("data-level"), 10));
+});
+
+elBtnBackToLevel.addEventListener("click", () => showScreen("level"));
+
+elBtnHome.addEventListener("click", () => {
+  if (state.speechSupported) {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+  }
+  showScreen("level");
+});
+
+elThemeGrid.addEventListener("click", (e) => {
+  const card = e.target.closest(".theme-card");
+  if (!card) return;
+  startRound("theme", card.getAttribute("data-theme"));
+});
+
+elBtnMix.addEventListener("click", () => startRound("mix"));
+
+elBtnSpeak.addEventListener("click", () => {
+  ensureAudio();
+  const word = state.deck[state.index];
+  if (word) speakWord(word.en);
+});
+
+elBtnNext.addEventListener("click", () => {
+  ensureAudio();
+  if (state.index + 1 >= state.deck.length) renderResult();
+  else { state.index += 1; renderQuestion(); }
+});
+
+elBtnRetryWrong.addEventListener("click", () => {
+  const wrongWords = state.lastWrongIds.map((id) => WORDS.find((w) => w.id === id)).filter(Boolean);
+  if (wrongWords.length > 0) startRound("review", "다시 볼 단어", wrongWords);
+});
+
+elBtnPlayAgain.addEventListener("click", () => {
+  if (state.mode === "theme" && state.themeName) startRound("theme", state.themeName);
+  else startRound("mix");
+});
+
+elBtnChangeTheme.addEventListener("click", () => openThemeScreen(state.level));
+
+elBtnMute.addEventListener("click", () => {
+  ensureAudio();
+  state.muted = !state.muted;
+  if (state.muted && state.speechSupported) {
+    try { window.speechSynthesis.cancel(); } catch (err) {}
+  }
+  syncSoundUI();
+});
+
+elVolSlider.addEventListener("input", () => {
+  ensureAudio();
+  state.volume = parseFloat(elVolSlider.value);
+  if (state.volume > 0 && state.muted) state.muted = false;
+  syncSoundUI();
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (state.speechSupported) {
+      try { window.speechSynthesis.cancel(); } catch (err) {}
+    }
+    if (state.audioCtx && state.audioCtx.state === "running") {
+      state.audioCtx.suspend().catch(() => {});
+    }
+  }
+});
+
+updateTtsVisibility();
+syncSoundUI();
+showScreen("level");
+</script>
+</body>
+</html>
